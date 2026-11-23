@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusTick | Enrolled Students</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #102A56;
+            --navy-dark: #0B1F40;
+            --green: #16A34A;
+            --bg: #EEF3F9;
+            --text: #1D2B42;
+            --muted: #7A8799;
+            --border: #E5EAF1;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            min-height: 74px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 6%;
+            box-shadow: 0 3px 20px rgba(16,42,86,.06);
+        }
+
+        .logo img {
+            width: 165px;
+            height: 45px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--navy);
+            background: #EDF2F8;
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .back-btn:hover {
+            background: #E1E9F3;
+            transform: translateY(-2px);
+        }
+
+        /* MAIN */
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 38px 25px 60px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            margin-bottom: 9px;
+        }
+
+        .heading h1 {
+            color: var(--navy);
+            font-size: clamp(26px, 4vw, 34px);
+            margin-bottom: 9px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* SUMMARY */
+
+        .summary {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #0B1F40, #183D73);
+            color: white;
+            padding: 27px 30px;
+            border-radius: 19px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 9px 25px rgba(16,42,86,.12);
+        }
+
+        .summary::after {
+            content: "";
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border: 32px solid rgba(255,255,255,.05);
+            border-radius: 50%;
+            right: -45px;
+            top: -100px;
+        }
+
+        .summary-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .summary-label {
+            color: #C5D2E5;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .summary h2 {
+            font-size: 35px;
+            font-weight: 800;
+        }
+
+        .summary-icon {
+            position: relative;
+            z-index: 1;
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            background: rgba(101,217,140,.16);
+            border: 1px solid rgba(101,217,140,.2);
+            border-radius: 16px;
+            font-size: 26px;
+        }
+
+        /* TABLE CARD */
+
+        .table-box {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 26px;
+            border-radius: 19px;
+            box-shadow: 0 6px 22px rgba(16,42,86,.04);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 21px;
+        }
+
+        .table-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: #EAF8EF;
+            border-radius: 12px;
+            font-size: 20px;
+        }
+
+        .table-title h2 {
+            color: var(--navy);
+            font-size: 18px;
+        }
+
+        .table-title p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .table-badge {
+            background: #E8F8EE;
+            color: #168044;
+            padding: 7px 11px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #EDF1F6;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        thead {
+            background: #F0F4FA;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 15px;
+            color: #52647D;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .45px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #EDF1F6;
+            font-size: 12px;
+            color: #526178;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: .2s;
+        }
+
+        tbody tr:hover {
+            background: #F8FAFD;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .student-name {
+            color: var(--navy);
+            font-weight: 800;
+        }
+
+        .email {
+            color: #64748B;
+        }
+
+        .subject-name {
+            color: #334A69;
+            font-weight: 700;
+        }
+
+        .course-code {
+            display: inline-block;
+            background: #EAF1FB;
+            color: #315A91;
+            padding: 6px 9px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .date {
+            color: #64748B;
+            white-space: nowrap;
+        }
+
+        /* EMPTY STATE */
+
+        .empty {
+            text-align: center;
+            padding: 45px 20px !important;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .empty-icon {
+            display: block;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            color: #8793A3;
+            font-size: 11px;
+            padding: 24px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 10px 16px;
+                min-height: 65px;
+            }
+
+            .logo img {
+                width: 140px;
+                height: 40px;
+            }
+
+            .back-btn {
+                padding: 10px 12px;
+                font-size: 10px;
+            }
+
+            .container {
+                padding: 27px 14px 40px;
+            }
+
+            .heading h1 {
+                font-size: 27px;
+            }
+
+            .summary {
+                padding: 22px;
+            }
+
+            .summary h2 {
+                font-size: 31px;
+            }
+
+            .table-box {
+                padding: 18px 14px;
+            }
+
+            .table-header {
+                align-items: flex-start;
+            }
+
+            .table-title h2 {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">
+        <img th:src="@{/img/app_logo.png}" alt="CampusTick Logo">
+    </div>
+
+    <a th:href="@{/teacher-dashboard}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</nav>
+
+<main class="container">
+
+    <section class="heading">
+        <div class="eyebrow">TEACHER WORKSPACE</div>
+
+        <h1>Enrolled Students</h1>
+
+        <p class="subtitle">
+            View and manage students enrolled in your subjects.
+        </p>
+    </section>
+
+    <!-- TOTAL ENROLLMENTS -->
+
+    <section class="summary">
+
+        <div class="summary-content">
+            <p class="summary-label">TOTAL ENROLLMENTS</p>
+
+            <h2 th:text="${totalEnrolledStudents}">0</h2>
+        </div>
+
+        <div class="summary-icon">👨‍🎓</div>
+
+    </section>
+
+    <!-- STUDENT TABLE -->
+
+    <section class="table-box">
+
+        <div class="table-header">
+
+            <div class="table-title">
+
+                <div class="table-icon">👥</div>
+
+                <div>
+                    <h2>Student Directory</h2>
+                    <p>Student enrollment details</p>
+                </div>
+
+            </div>
+
+            <span class="table-badge">ENROLLMENT RECORDS</span>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Email Address</th>
+                    <th>Subject</th>
+                    <th>Course Code</th>
+                    <th>Enrollment Date</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="enrollment : ${enrollments}">
+
+                    <td class="student-name"
+                        th:text="${enrollment.student.name}">
+                    </td>
+
+                    <td class="email"
+                        th:text="${enrollment.student.email}">
+                    </td>
+
+                    <td class="subject-name"
+                        th:text="${enrollment.subject.subjectName}">
+                    </td>
+
+                    <td>
+                        <span class="course-code"
+                              th:text="${enrollment.subject.courseCode}">
+                        </span>
+                    </td>
+
+                    <td class="date"
+                        th:text="${enrollment.enrolledAt}">
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(enrollments)}">
+                    <td colspan="5" class="empty">
+                        <span class="empty-icon">📭</span>
+                        No students enrolled yet.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 CampusTick. Smart Attendance for Smart Campus.
+</footer>
+
+</body>
+</html>

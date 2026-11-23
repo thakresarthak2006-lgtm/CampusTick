@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusTick | Voice Registration</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 30px 18px;
+            font-family: 'DM Sans', sans-serif;
+            background: #EEF3F9;
+            color: #102A56;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: #102A56;
+        }
+
+        .brand img {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+        }
+
+        .secure {
+            padding: 9px 14px;
+            border-radius: 30px;
+            background: #DCFCE7;
+            color: #15803D;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hero {
+            padding: 35px;
+            border-radius: 20px;
+            background: linear-gradient(120deg, #102A56, #1C467A);
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .step {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.13);
+            color: #86EFAC;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            color: #4ADE80;
+        }
+
+        .hero p {
+            color: #D5E2F2;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E1E8F0;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(16,42,86,.05);
+        }
+
+        .card h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .recording-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .record-box {
+            padding: 22px;
+            border: 1px solid #E1E8F0;
+            border-radius: 15px;
+            background: #F9FBFE;
+        }
+
+        .record-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 14px;
+            background: #DCFCE7;
+            font-size: 25px;
+            margin-bottom: 15px;
+        }
+
+        .record-box h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .record-box p {
+            color: #8491A5;
+            font-size: 12px;
+            line-height: 1.6;
+            min-height: 38px;
+            margin-bottom: 15px;
+        }
+
+        .record-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 9px;
+            background: #102A56;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .record-btn.recording {
+            background: #DC2626;
+        }
+
+        .record-btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .record-status {
+            min-height: 36px;
+            margin-top: 12px;
+            color: #64748B;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        audio {
+            width: 100%;
+            height: 38px;
+            margin-top: 10px;
+        }
+
+        .consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 22px 0;
+            color: #64748B;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .consent input {
+            margin-top: 4px;
+            accent-color: #16A34A;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            background: #16A34A;
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #15803D;
+        }
+
+        .submit-btn:disabled {
+            background: #94A3B8;
+            cursor: not-allowed;
+        }
+
+        .error {
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #B42318;
+            font-size: 13px;
+        }
+
+        .hint {
+            padding: 16px;
+            border-radius: 12px;
+            background: #EFF6FF;
+            color: #315B91;
+            font-size: 12px;
+            line-height: 1.8;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94A3B8;
+            font-size: 11px;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 600px) {
+            .recording-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 25px 20px;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .secure {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <div class="topbar">
+        <div class="brand">
+            <img th:src="@{/img/app_logo.png}" alt="CampusTick">
+            CampusTick
+        </div>
+
+        <div class="secure">🔒 Secure Voice Registration</div>
+    </div>
+
+    <section class="hero">
+        <div class="step">STUDENT REGISTRATION · STEP 3 OF 3</div>
+
+        <h1>Register Your <span>Voice</span></h1>
+
+        <p>
+            Hello,
+            <strong th:text="${studentName}">Student</strong>!
+            Your face has been selected successfully.
+            Now record two voice samples to complete your registration.
+        </p>
+    </section>
+
+    <p th:if="${error}" th:text="${error}" class="error"></p>
+
+    <section class="card">
+
+        <h2>🎙️ Voice Verification Setup</h2>
+
+        <p class="description">
+            Please record both samples by clearly saying
+            <strong>"Present"</strong>. Speak naturally and keep your
+            microphone close. Each recording must be at least 3 seconds.
+        </p>
+
+        <form id="voiceRegistrationForm"
+              th:action="@{/register-student/confirm}"
+              method="post"
+              enctype="multipart/form-data">
+
+            <input type="hidden"
+                   name="faceNumber"
+                   th:value="${faceNumber}">
+
+            <input type="file"
+                   id="voiceSample1"
+                   name="voiceSample1"
+                   accept="audio/*"
+                   hidden
+                   required>
+
+            <input type="file"
+                   id="voiceSample2"
+                   name="voiceSample2"
+                   accept="audio/*"
+                   hidden
+                   required>
+
+            <div class="recording-grid">
+
+                <div class="record-box">
+                    <div class="record-icon">🎤</div>
+
+                    <h3>Voice Sample 1</h3>
+
+                    <p>Say "Present" clearly for at least 3 seconds.</p>
+
+                    <button type="button"
+                            class="record-btn"
+                            id="recordBtn1">
+                        Start Recording
+                    </button>
+
+                    <div class="record-status" id="status1">
+                        Waiting for recording...
+                    </div>
+
+                    <audio id="audio1" controls hidden></audio>
+                </div>
+
+                <div class="record-box">
+                    <div class="record-icon">🎧</div>
+
+                    <h3>Voice Sample 2</h3>
+
+                    <p>Record one more sample in your natural voice.</p>
+
+                    <button type="button"
+                            class="record-btn"
+                            id="recordBtn2">
+                        Start Recording
+                    </button>
+
+                    <div class="record-status" id="status2">
+                        Waiting for recording...
+                    </div>
+
+                    <audio id="audio2" controls hidden></audio>
+                </div>
+
+            </div>
+
+            <label class="consent">
+                <input type="checkbox"
+                       name="voiceConsent"
+                       id="voiceConsent"
+                       value="true"
+                       required>
+
+                <span>
+                    I consent to recording and securely processing my
+                    voice data for identity verification and attendance.
+                </span>
+            </label>
+
+            <button type="submit"
+                    class="submit-btn"
+                    id="submitBtn"
+                    disabled>
+                Complete Student Registration →
+            </button>
+
+        </form>
+
+        <div class="hint">
+            <strong>Recording instructions</strong><br>
+            1. Allow microphone permission when your browser asks.<br>
+            2. Record two separate samples.<br>
+            3. Each sample must be at least 3 seconds long.<br>
+            4. Listen to your recordings before submitting.
+        </div>
+
+    </section>
+
+    <div class="footer">
+        © 2026 CampusTick · Smart Attendance for Smart Campus
+    </div>
+
+</main>
+
+<script>
+
+    const form = document.getElementById("voiceRegistrationForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const consent = document.getElementById("voiceConsent");
+
+    const recordings = {
+        1: {
+            recorder: null,
+            chunks: [],
+            blob: null,
+            recording: false,
+            startedAt: 0
+        },
+        2: {
+            recorder: null,
+            chunks: [],
+            blob: null,
+            recording: false,
+            startedAt: 0
+        }
+    };
+
+    function updateSubmitButton() {
+        submitBtn.disabled = !(
+            recordings[1].blob &&
+            recordings[2].blob &&
+            consent.checked
+        );
+    }
+
+    consent.addEventListener("change", updateSubmitButton);
+
+    function setRecordingFile(number, blob) {
+
+        const file = new File(
+            [blob],
+            "voice-sample-" + number + ".webm",
+            { type: blob.type || "audio/webm" }
+        );
+
+        const dataTransfer = new DataTransfer();
+
+        dataTransfer.items.add(file);
+
+        document.getElementById("voiceSample" + number).files =
+            dataTransfer.files;
+    }
+
+    async function startRecording(number) {
+
+        const state = recordings[number];
+
+        const button = document.getElementById("recordBtn" + number);
+        const status = document.getElementById("status" + number);
+        const audio = document.getElementById("audio" + number);
+
+        try {
+
+            if (!navigator.mediaDevices ||
+                !navigator.mediaDevices.getUserMedia) {
+
+                status.textContent =
+                    "Microphone is unavailable. Use HTTPS or localhost.";
+
+                return;
+            }
+
+            const stream =
+                await navigator.mediaDevices.getUserMedia({
+                    audio: true
+                });
+
+            let mimeType = "";
+
+            if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+                mimeType = "audio/webm;codecs=opus";
+            } else if (MediaRecorder.isTypeSupported("audio/webm")) {
+                mimeType = "audio/webm";
+            }
+
+            const recorder = mimeType
+                ? new MediaRecorder(stream, { mimeType })
+                : new MediaRecorder(stream);
+
+            state.recorder = recorder;
+            state.chunks = [];
+            state.blob = null;
+            state.recording = true;
+            state.startedAt = Date.now();
+
+            audio.hidden = true;
+
+            recorder.ondataavailable = function(event) {
+                if (event.data && event.data.size > 0) {
+                    state.chunks.push(event.data);
+                }
+            };
+
+            recorder.onstop = function() {
+
+                const blob = new Blob(state.chunks, {
+                    type: recorder.mimeType || "audio/webm"
+                });
+
+                stream.getTracks().forEach(track => track.stop());
+
+                const duration =
+                    (Date.now() - state.startedAt) / 1000;
+
+                state.recording = false;
+
+                button.classList.remove("recording");
+                button.textContent = "Record Again";
+
+                if (duration < 3) {
+
+                    state.blob = null;
+
+                    status.textContent =
+                        "Recording too short. Please record for at least 3 seconds.";
+
+                    updateSubmitButton();
+                    return;
+                }
+
+                if (blob.size === 0) {
+
+                    state.blob = null;
+                    status.textContent =
+                        "Recording failed. Please try again.";
+
+                    updateSubmitButton();
+                    return;
+                }
+
+                state.blob = blob;
+
+                setRecordingFile(number, blob);
+
+                audio.src = URL.createObjectURL(blob);
+                audio.hidden = false;
+
+                status.textContent =
+                    "Recording saved successfully. Duration: " +
+                    duration.toFixed(1) + " seconds.";
+
+                updateSubmitButton();
+            };
+
+            recorder.start();
+
+            button.classList.add("recording");
+            button.textContent = "Stop Recording";
+
+            status.textContent =
+                "Recording... Say Present clearly.";
+
+        } catch (error) {
+
+            console.error("Microphone Error:", error);
+
+            status.textContent =
+                "Microphone permission denied or unavailable.";
+
+            state.recording = false;
+
+            updateSubmitButton();
+        }
+    }
+
+    function stopRecording(number) {
+
+        const state = recordings[number];
+
+        if (state.recorder && state.recording) {
+            state.recorder.stop();
+        }
+    }
+
+    document.getElementById("recordBtn1")
+        .addEventListener("click", function() {
+
+            if (recordings[1].recording) {
+                stopRecording(1);
+            } else {
+                startRecording(1);
+            }
+
+        });
+
+    document.getElementById("recordBtn2")
+        .addEventListener("click", function() {
+
+            if (recordings[2].recording) {
+                stopRecording(2);
+            } else {
+                startRecording(2);
+            }
+
+        });
+
+    form.addEventListener("submit", function(event) {
+
+        if (!recordings[1].blob ||
+            !recordings[2].blob ||
+            !consent.checked) {
+
+            event.preventDefault();
+
+            alert(
+                "Please record both voice samples and provide voice consent."
+            );
+
+            return;
+        }
+
+        if (recordings[1].recording ||
+            recordings[2].recording) {
+
+            event.preventDefault();
+
+            alert("Please stop both recordings before submitting.");
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting Registration...";
+
+    });
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,673 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Dashboard | CampusTick</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #102A56;
+            --navy-dark: #0A1D3B;
+            --navy-light: #EAF0FA;
+            --green: #16A34A;
+            --green-dark: #12813C;
+            --green-light: #E8F7ED;
+            --ink: #18263D;
+            --muted: #78869B;
+            --background: #EEF3F9;
+            --border: #E4EAF2;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+            background:
+                    radial-gradient(ellipse at 5% 5%, #E0EAF9 0, transparent 35%),
+                    radial-gradient(ellipse at 95% 75%, #E3F2E9 0, transparent 32%),
+                    var(--background);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            height: 76px;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            width: 190px;
+            height: 55px;
+            overflow: hidden;
+        }
+
+        .brand img {
+            display: block;
+            width: 175px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #64748B;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .online-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 0 4px var(--green-light);
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            width: min(1160px, 90%);
+            margin: 48px auto 0;
+        }
+
+        /* WELCOME SECTION */
+
+        .welcome {
+            background: linear-gradient(120deg, var(--navy-dark), #163D76);
+            border-radius: 25px;
+            padding: 37px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 38px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(16, 42, 86, 0.14);
+        }
+
+        .welcome::before {
+            content: "";
+            position: absolute;
+            width: 290px;
+            height: 290px;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 50%;
+            right: 110px;
+            top: -175px;
+        }
+
+        .welcome::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 50%;
+            right: -45px;
+            bottom: -145px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow {
+            color: #8EE5AA;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 13px;
+        }
+
+        .welcome h1 {
+            font-family: 'Manrope', sans-serif;
+            color: var(--white);
+            font-size: clamp(28px, 4vw, 39px);
+            letter-spacing: -1.4px;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+
+        .welcome h1 span {
+            color: #78D99A;
+        }
+
+        .welcome p {
+            color: #C5D3E9;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .role-tag {
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.11);
+            color: #FFFFFF;
+            border: 1px solid rgba(255,255,255,0.20);
+            border-radius: 30px;
+            padding: 12px 18px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            backdrop-filter: blur(8px);
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-heading {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--navy);
+            margin-bottom: 18px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 42px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 19px;
+            padding: 23px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 7px 24px rgba(24, 48, 85, 0.045);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(24, 48, 85, 0.09);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 23px;
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .icon-green {
+            background: #E8F7ED;
+            color: #168044;
+        }
+
+        .icon-orange {
+            background: #FFF2E4;
+            color: #D97706;
+        }
+
+        .icon-blue {
+            background: #EAF0FF;
+            color: #315FBE;
+        }
+
+        .icon-purple {
+            background: #F1ECFF;
+            color: #7652C9;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .stat-number {
+            font-family: 'Manrope', sans-serif;
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--navy);
+        }
+
+        /* CLASSROOM ACTIONS */
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .action {
+            min-height: 180px;
+            background: rgba(255,255,255,0.96);
+            border: 1px solid var(--border);
+            border-radius: 19px;
+            padding: 23px;
+            text-decoration: none;
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 7px 24px rgba(24, 48, 85, 0.04);
+            transition: all .25s ease;
+        }
+
+        .action:hover {
+            transform: translateY(-5px);
+            border-color: #A9D9B9;
+            box-shadow: 0 16px 30px rgba(24, 48, 85, 0.09);
+        }
+
+        .action-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: var(--navy-light);
+            color: var(--navy);
+            font-size: 21px;
+            margin-bottom: 18px;
+            transition: background .25s, color .25s;
+        }
+
+        .action:hover .action-icon {
+            background: var(--green-light);
+            color: var(--green-dark);
+        }
+
+        .action h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 7px;
+        }
+
+        .action p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .action-bottom {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .action-arrow {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #F0F4FA;
+            color: var(--navy);
+            font-size: 17px;
+            transition: all .25s;
+        }
+
+        .action:hover .action-arrow {
+            background: var(--green);
+            color: white;
+            transform: translate(2px, -2px);
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            padding: 38px 15px 25px;
+            color: #8795A9;
+            font-size: 12px;
+        }
+
+        .footer span {
+            color: var(--navy);
+            font-weight: 800;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 0 5%;
+                height: 68px;
+            }
+
+            .brand {
+                width: 150px;
+            }
+
+            .brand img {
+                width: 145px;
+                height: 43px;
+            }
+
+            .nav-right {
+                font-size: 11px;
+                gap: 9px;
+            }
+
+            .container {
+                width: 90%;
+                margin: 28px auto 0;
+            }
+
+            .welcome {
+                padding: 28px 23px;
+                align-items: flex-start;
+                flex-direction: column;
+                border-radius: 20px;
+            }
+
+            .role-tag {
+                padding: 9px 14px;
+            }
+
+            .stats {
+                gap: 12px;
+            }
+
+            .card {
+                padding: 17px;
+                border-radius: 16px;
+            }
+
+            .stat-number {
+                font-size: 28px;
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .action {
+                min-height: 155px;
+                padding: 20px;
+            }
+
+            .section-heading {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="brand">
+        <img src="/img/app_logo.png" alt="CampusTick Logo">
+    </div>
+
+    <div class="nav-right">
+        <span class="online-dot"></span>
+        Teacher Workspace
+    </div>
+
+</header>
+
+<main class="container">
+
+    <!-- WELCOME SECTION -->
+
+    <section class="welcome">
+
+        <div class="welcome-content">
+
+            <div class="eyebrow">Your teaching workspace</div>
+
+            <h1>
+                Welcome back,
+                <span th:text="${teacher.name}">Teacher</span>!
+            </h1>
+
+            <p>
+                Here's an overview of your classes and attendance activity.
+                Manage your classroom from one place.
+            </p>
+
+        </div>
+
+        <div class="role-tag">✦ Teacher Account</div>
+
+    </section>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <h2 class="section-heading">Dashboard Overview</h2>
+
+    <p class="section-subtitle">
+        A quick summary of your classroom activity.
+    </p>
+
+    <section class="stats">
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="stat-icon icon-green">♙</div>
+            </div>
+
+            <p class="stat-label">Total Students</p>
+
+            <h2 class="stat-number" th:text="${totalStudents}">0</h2>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="stat-icon icon-orange">▤</div>
+            </div>
+
+            <p class="stat-label">Total Subjects</p>
+
+            <h2 class="stat-number" th:text="${totalSubjects}">0</h2>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="stat-icon icon-blue">▦</div>
+            </div>
+
+            <p class="stat-label">Total Attendance</p>
+
+            <h2 class="stat-number" th:text="${totalAttendance}">0</h2>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="stat-icon icon-purple">✓</div>
+            </div>
+
+            <p class="stat-label">Present Records</p>
+
+            <h2 class="stat-number" th:text="${presentCount}">0</h2>
+
+        </div>
+
+    </section>
+
+    <!-- CLASSROOM MANAGEMENT -->
+
+    <h2 class="section-heading">Manage Your Classroom</h2>
+
+    <p class="section-subtitle">
+        Everything you need to manage your students and attendance.
+    </p>
+
+    <section class="actions">
+
+        <a th:href="@{/subjects}" class="action">
+
+            <div>
+                <div class="action-icon">▤</div>
+
+                <h3>Manage Subjects</h3>
+
+                <p>
+                    Create, organize and manage your classroom subjects.
+                </p>
+            </div>
+
+            <div class="action-bottom">
+                <span class="action-arrow">↗</span>
+            </div>
+
+        </a>
+
+        <a th:href="@{/attendance}" class="action">
+
+            <div>
+                <div class="action-icon">✓</div>
+
+                <h3>Mark Attendance</h3>
+
+                <p>
+                    Record and manage student attendance easily.
+                </p>
+            </div>
+
+            <div class="action-bottom">
+                <span class="action-arrow">↗</span>
+            </div>
+
+        </a>
+
+        <a th:href="@{/teacher/enrollment}" class="action">
+
+            <div>
+                <div class="action-icon">＋</div>
+
+                <h3>Student Enrollment</h3>
+
+                <p>
+                    Enroll students into your available subjects.
+                </p>
+            </div>
+
+            <div class="action-bottom">
+                <span class="action-arrow">↗</span>
+            </div>
+
+        </a>
+
+        <a th:href="@{/teacher/students}" class="action">
+
+            <div>
+                <div class="action-icon">♙</div>
+
+                <h3>Manage Students</h3>
+
+                <p>
+                    View and manage all students enrolled in your classes.
+                </p>
+            </div>
+
+            <div class="action-bottom">
+                <span class="action-arrow">↗</span>
+            </div>
+
+        </a>
+
+        <a th:href="@{/teacher/reports}" class="action">
+
+            <div>
+                <div class="action-icon">▥</div>
+
+                <h3>Attendance Reports</h3>
+
+                <p>
+                    Explore student-wise and subject-wise attendance reports.
+                </p>
+            </div>
+
+            <div class="action-bottom">
+                <span class="action-arrow">↗</span>
+            </div>
+
+        </a>
+
+    </section>
+
+    <footer class="footer">
+        © 2026 <span>CampusTick</span> · Smart Attendance for Smart Campus
+    </footer>
+
+</main>
+
+</body>
+</html>

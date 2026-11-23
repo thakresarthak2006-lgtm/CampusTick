@@ -1,0 +1,925 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusTick | AI Face Review</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #102A56;
+            --navy-dark: #0B1F40;
+            --green: #16A34A;
+            --green-dark: #12813C;
+            --bg: #EEF3F9;
+            --text: #1D2B42;
+            --muted: #7A8799;
+            --border: #E5EAF1;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            min-height: 74px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 6%;
+            box-shadow: 0 3px 20px rgba(16,42,86,.06);
+        }
+
+        .logo img {
+            width: 175px;
+            height: 46px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #D14343;
+            background: #FEECEC;
+            padding: 10px 17px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .nav-links a:hover {
+            background: #FBDDDD;
+        }
+
+        /* MAIN */
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 35px 25px 65px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #102A56, #183D73);
+            border-radius: 22px;
+            padding: 35px 38px;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border: 40px solid rgba(255,255,255,.055);
+            border-radius: 50%;
+            right: -65px;
+            top: -110px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 7px 13px;
+            background: rgba(22,163,74,.18);
+            color: #8BE5A9;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            font-size: clamp(25px, 4vw, 36px);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 span {
+            color: #65D98C;
+        }
+
+        .hero p {
+            color: #C5D2E5;
+            font-size: 13px;
+            line-height: 1.7;
+            max-width: 650px;
+        }
+
+        /* SUBJECT */
+
+        .subject-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 22px 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 18px rgba(16,42,86,.04);
+        }
+
+        .subject-label {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 7px;
+        }
+
+        .subject-card h2 {
+            color: var(--navy);
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .subject-card p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .subject-icon {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: #EAF8EF;
+            border-radius: 14px;
+            font-size: 25px;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 22px;
+            box-shadow: 0 5px 18px rgba(16,42,86,.04);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 49px;
+            height: 49px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 13px;
+            font-size: 22px;
+        }
+
+        .icon-blue {
+            background: #EAF1FB;
+        }
+
+        .icon-green {
+            background: #E8F8EE;
+        }
+
+        .icon-orange {
+            background: #FFF3DF;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .stat-card h2 {
+            color: var(--navy);
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        /* SECTION */
+
+        .section-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 27px;
+            margin-bottom: 23px;
+            box-shadow: 0 5px 20px rgba(16,42,86,.04);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 10px;
+        }
+
+        .section-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: #EAF8EF;
+            border-radius: 12px;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .section-heading h2 {
+            color: var(--navy);
+            font-size: 19px;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 23px;
+        }
+
+        /* FACE GRID */
+
+        .face-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .face-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: #FBFCFE;
+            border: 1px solid #E4EAF2;
+            border-radius: 15px;
+            padding: 17px;
+            transition: .2s;
+        }
+
+        .face-card:hover {
+            border-color: #A9D8B7;
+            box-shadow: 0 8px 22px rgba(16,42,86,.07);
+            transform: translateY(-2px);
+        }
+
+        .face-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .face-number {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 30px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .3px;
+        }
+
+        .matched {
+            background: #E5F7EB;
+            color: #168044;
+        }
+
+        .review {
+            background: #FFF2DE;
+            color: #A16A15;
+        }
+
+        .face-image-wrapper {
+            height: 190px;
+            background: linear-gradient(145deg, #EDF2F8, #E3EAF3);
+            border: 1px solid #E3EAF2;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .face-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .face-image-placeholder {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .face-info {
+            background: white;
+            border: 1px solid #EDF1F6;
+            border-radius: 11px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .info-row:not(:last-child) {
+            border-bottom: 1px solid #F0F3F7;
+        }
+
+        .info-row strong {
+            color: #64748B;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .info-row span {
+            color: var(--navy);
+            font-weight: 800;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .field-label {
+            display: block;
+            color: #46566E;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .student-select {
+            width: 100%;
+            min-height: 44px;
+            padding: 0 11px;
+            border: 1px solid #DCE4EF;
+            border-radius: 9px;
+            background: white;
+            color: #26364D;
+            font-family: inherit;
+            font-size: 11px;
+            outline: none;
+            cursor: pointer;
+            margin-top: auto;
+        }
+
+        .student-select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(22,163,74,.09);
+        }
+
+        /* NOTICE */
+
+        .notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #FFF8E8;
+            border: 1px solid #F1DDAA;
+            color: #765B21;
+            padding: 17px;
+            border-radius: 12px;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 23px;
+        }
+
+        .notice-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        /* ACTIONS */
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 13px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #EDF1F6;
+        }
+
+        .btn {
+            min-height: 46px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            border-radius: 10px;
+            padding: 0 20px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .back-btn {
+            background: #EDF2F8;
+            color: var(--navy);
+        }
+
+        .back-btn:hover {
+            background: #E1E9F3;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            color: white;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(22,163,74,.2);
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        thead {
+            background: #F0F4FA;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 14px;
+            color: #52647D;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #EDF1F6;
+            font-size: 12px;
+            color: #526178;
+        }
+
+        tbody tr:hover {
+            background: #F8FAFD;
+        }
+
+        .student-name {
+            color: var(--navy);
+            font-weight: 800;
+        }
+
+        .table-empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+        }
+
+        footer {
+            text-align: center;
+            color: #8793A3;
+            font-size: 11px;
+            padding: 22px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1000px) {
+            .face-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 10px 17px;
+                min-height: 65px;
+            }
+
+            .logo img {
+                width: 140px;
+                height: 40px;
+            }
+
+            .container {
+                padding: 23px 14px 40px;
+            }
+
+            .hero {
+                padding: 27px 22px;
+                border-radius: 17px;
+            }
+
+            .subject-card {
+                padding: 18px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 17px;
+            }
+
+            .section-card {
+                padding: 19px;
+            }
+
+            .face-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .face-image-wrapper {
+                height: 210px;
+            }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">
+        <img th:src="@{/img/app_logo.png}" alt="CampusTick Logo">
+    </div>
+
+    <div class="nav-links">
+        <a th:href="@{/logout}">Logout</a>
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="hero-badge">AI POWERED ATTENDANCE</div>
+
+        <h1>Smart Face <span>Review</span></h1>
+
+        <p>
+            Review AI-detected faces, verify student identities and
+            confirm classroom attendance with confidence.
+        </p>
+
+    </section>
+
+    <!-- SUBJECT -->
+
+    <section class="subject-card">
+
+        <div>
+            <div class="subject-label">SELECTED SUBJECT</div>
+
+            <h2 th:text="${subject.subjectName}">Subject Name</h2>
+
+            <p>
+                Course Code:
+                <strong th:text="${subject.courseCode}">M301</strong>
+            </p>
+        </div>
+
+        <div class="subject-icon">📚</div>
+
+    </section>
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-blue">📷</div>
+
+            <div>
+                <p>PHOTOS PROCESSED</p>
+                <h2 th:text="${result.totalPhotos}">0</h2>
+            </div>
+
+        </div>
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-green">👥</div>
+
+            <div>
+                <p>TOTAL FACES DETECTED</p>
+                <h2 th:text="${result.totalFacesDetected}">0</h2>
+            </div>
+
+        </div>
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-orange">🔍</div>
+
+            <div>
+                <p>FACES REQUIRING REVIEW</p>
+                <h2 th:text="${result.totalUnrecognizedFaces}">0</h2>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FACE REVIEW -->
+
+    <section class="section-card">
+
+        <div class="section-heading">
+
+            <div class="section-icon">🧑‍💻</div>
+
+            <h2>Individual Face Recognition</h2>
+
+        </div>
+
+        <p class="description">
+            Review each detected face and verify the AI suggestion.
+            Correct an incorrect recognition or assign an unknown face
+            to the right student. Leave a face unassigned if necessary.
+        </p>
+
+        <form th:action="@{/teacher/group-photo/confirm}"
+              method="post">
+
+            <input type="hidden"
+                   name="subjectId"
+                   th:value="${subjectId}">
+
+            <div class="face-grid">
+
+                <div class="face-card"
+                     th:each="face : ${result.faces}">
+
+                    <div class="face-top">
+
+                        <span class="face-number">
+                            FACE #
+                            <span th:text="${face.faceNumber}">1</span>
+                        </span>
+
+                        <span th:if="${face.status == 'MATCHED'}"
+                              class="status matched">
+                            AI MATCHED
+                        </span>
+
+                        <span th:unless="${face.status == 'MATCHED'}"
+                              class="status review">
+                            REVIEW REQUIRED
+                        </span>
+
+                    </div>
+
+                    <div class="face-image-wrapper">
+
+                        <img th:if="${face.faceImageBase64 != null
+                                      and !#strings.isEmpty(face.faceImageBase64)}"
+                             th:src="|data:image/jpeg;base64,${face.faceImageBase64}|"
+                             class="face-image"
+                             alt="Detected face">
+
+                        <span th:unless="${face.faceImageBase64 != null
+                                           and !#strings.isEmpty(face.faceImageBase64)}"
+                              class="face-image-placeholder">
+                            Face image unavailable
+                        </span>
+
+                    </div>
+
+                    <div class="face-info">
+
+                        <div class="info-row">
+                            <strong>Photo</strong>
+                            <span th:text="${face.photoNumber}">1</span>
+                        </div>
+
+                        <div class="info-row">
+                            <strong>AI Recognition</strong>
+                            <span th:text="${face.studentName}">Unknown</span>
+                        </div>
+
+                        <div class="info-row">
+                            <strong>Similarity</strong>
+                            <span th:text="|${face.similarity}%|">0%</span>
+                        </div>
+
+                    </div>
+
+                    <label class="field-label">
+                        ASSIGN CORRECT STUDENT
+                    </label>
+
+                    <select class="student-select"
+                            th:name="|faceAssignments[${face.faceId}]|">
+
+                        <option value="">
+                            -- Leave Unassigned --
+                        </option>
+
+                        <option th:each="student : ${enrolledStudents}"
+                                th:value="${student.studentId}"
+                                th:text="|${student.name} (${student.email})|"
+                                th:selected="${face.studentId != null
+                                    and face.studentId.equals(student.studentId)}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- IMPORTANT NOTICE -->
+
+            <div class="notice">
+
+                <div class="notice-icon">⚠️</div>
+
+                <div>
+                    <strong>Important: Verify Before Confirming</strong>
+                    <br>
+                    AI recognition is only a suggestion. Please verify
+                    each face before confirming. Unassigned faces will
+                    not be counted as present. Attendance is not saved
+                    until you press Confirm Attendance.
+                </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="actions">
+
+                <a th:href="@{/attendance}"
+                   class="btn back-btn">
+                    ← Back to Attendance
+                </a>
+
+                <button type="submit"
+                        class="btn confirm-btn">
+                    ✓ Confirm Attendance
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- AI SUMMARY -->
+
+    <section class="section-card">
+
+        <div class="section-heading">
+
+            <div class="section-icon">📊</div>
+
+            <h2>Initial AI Student Summary</h2>
+
+        </div>
+
+        <p class="description">
+            Original AI recognition results for each student.
+            Final attendance counts will be recalculated from your
+            face assignments when you confirm.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Photos Detected</th>
+                    <th>Initial Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="student : ${result.students}">
+
+                    <td class="student-name"
+                        th:text="${student.studentName}">
+                        Student Name
+                    </td>
+
+                    <td th:text="${student.email}">
+                        student@email.com
+                    </td>
+
+                    <td th:text="${student.photosDetected}">
+                        0
+                    </td>
+
+                    <td>
+
+                        <span th:if="${student.photosDetected > 0}"
+                              class="status matched">
+                            DETECTED
+                        </span>
+
+                        <span th:if="${student.photosDetected == 0}"
+                              class="status review">
+                            NOT DETECTED
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 CampusTick. Smart Attendance for Smart Campus.
+</footer>
+
+</body>
+</html>

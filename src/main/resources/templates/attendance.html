@@ -1,0 +1,2026 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusTick | Attendance Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --navy: #102A56;
+            --navy-dark: #0B1F40;
+            --green: #16A34A;
+            --green-dark: #12813C;
+            --bg: #EEF3F9;
+            --text: #1D2B42;
+            --muted: #7A8799;
+            --border: #E5EAF1;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+        button, input, select { font-family: inherit; }
+
+        .navbar {
+            min-height: 76px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 6%;
+            box-shadow: 0 3px 20px rgba(16,42,86,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo img {
+            width: 180px;
+            height: 48px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .nav-links { display: flex; align-items: center; gap: 25px; }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #64748B;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .nav-links a:hover { color: var(--green); }
+
+        .nav-links a:last-child {
+            background: #FEECEC;
+            color: #D14343;
+            padding: 10px 17px;
+            border-radius: 9px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: auto;
+            padding: 38px 25px 60px;
+        }
+
+        .page-heading {
+            background: linear-gradient(120deg, #102A56, #183D73);
+            border-radius: 22px;
+            padding: 38px;
+            color: white;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-heading::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border: 40px solid rgba(255,255,255,.055);
+            border-radius: 50%;
+            right: -55px;
+            top: -105px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(22,163,74,.18);
+            color: #8BE5A9;
+            padding: 7px 13px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(27px, 4vw, 36px);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .page-heading h1 span { color: #65D98C; }
+
+        .page-heading p {
+            color: #C5D2E5;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 620px;
+        }
+
+        .menu-heading { margin: 30px 0 18px; }
+
+        .menu-heading h2 {
+            color: var(--navy);
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .menu-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 19px;
+        }
+
+        .menu-card {
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 23px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            cursor: pointer;
+            transition: .25s ease;
+            box-shadow: 0 5px 18px rgba(16,42,86,.035);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-4px);
+            border-color: #A8DDB9;
+            box-shadow: 0 12px 25px rgba(16,42,86,.08);
+        }
+
+        .menu-icon {
+            width: 57px;
+            height: 57px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            font-size: 25px;
+        }
+
+        .icon-green { background: #E8F7ED; }
+        .icon-blue { background: #EAF0FA; }
+        .icon-purple { background: #F0EBFA; }
+        .icon-orange { background: #FFF3E4; }
+        .icon-sky { background: #E7F5FA; }
+
+        .menu-info { flex: 1; min-width: 0; }
+
+        .menu-info h3 {
+            color: var(--navy);
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .menu-info p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .menu-arrow {
+            color: #9AA8B9;
+            font-size: 22px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .menu-card:hover .menu-arrow { color: var(--green); }
+
+        .workspace {
+            display: none;
+            animation: appear .25s ease;
+        }
+
+        .workspace.active { display: block; }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(7px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #DCE5F0;
+            background: white;
+            color: var(--navy);
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-bottom: 22px;
+            transition: .2s;
+        }
+
+        .back-button:hover {
+            background: #EAF0FA;
+            border-color: #B9CBE2;
+        }
+
+        .section-banner {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 25px;
+            margin-bottom: 20px;
+        }
+
+        .section-banner h2 {
+            color: var(--navy);
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .section-banner p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .card, .group-photo-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 27px;
+            box-shadow: 0 6px 22px rgba(16,42,86,.045);
+            min-width: 0;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 7px;
+        }
+
+        .card-description {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        form { display: flex; flex-direction: column; gap: 12px; }
+
+        label {
+            color: #46566E;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: -5px;
+        }
+
+        input, select {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 13px;
+            border: 1px solid #DCE4EF;
+            border-radius: 9px;
+            background: #F9FBFD;
+            color: #26364D;
+            font-size: 13px;
+            outline: none;
+            transition: .2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(22,163,74,.09);
+            background: white;
+        }
+
+        .btn {
+            min-height: 46px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            color: white;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+            padding: 0 16px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(22,163,74,.2);
+        }
+
+        .btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .clear-link {
+            text-align: center;
+            color: var(--navy);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 8px;
+        }
+
+        .clear-link:hover { color: var(--green); }
+
+        .message {
+            padding: 11px 13px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            margin: 8px 0 12px;
+        }
+
+        .success { background: #E8F8EE; color: #168044; }
+        .error { background: #FDECEC; color: #B83A3A; }
+
+        .voice-attendance {
+            background: linear-gradient(140deg, #102A56, #183D73);
+            border-radius: 14px;
+            padding: 21px;
+            margin: 18px 0 22px;
+            color: white;
+        }
+
+        .voice-attendance h2 {
+            color: white;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .voice-attendance p {
+            color: #C7D5E8;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 9px 0;
+        }
+
+        #startVoiceBtn {
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        #startVoiceBtn:hover { background: #12813C; }
+        #startVoiceBtn:disabled { opacity: .6; cursor: not-allowed; }
+        #voiceStatus { font-weight: 700; }
+        #voiceResult { color: #8BE5A9; font-weight: 800; overflow-wrap: anywhere; }
+        .voice-note { font-size: 11px !important; color: #AFC2DB !important; }
+
+        .summary-card {
+            background: linear-gradient(150deg, #102A56, #0B1F40);
+            border: none;
+            color: white;
+        }
+
+        .summary-card h2 { color: white; }
+        .summary-card .card-description { color: #B8C9E0; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .summary-item {
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.11);
+            border-radius: 13px;
+            padding: 22px 15px;
+            text-align: center;
+        }
+
+        .summary-item span {
+            display: block;
+            color: #C7D5E8;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .summary-item strong {
+            font-family: 'Manrope', sans-serif;
+            font-size: 31px;
+            color: #75E29A;
+        }
+
+        .group-photo-header { margin-bottom: 22px; }
+
+        .section-title-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .section-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: #EAF8EF;
+            border-radius: 12px;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .group-photo-header h2 { color: var(--navy); font-size: 19px; }
+
+        .group-photo-header p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .upload-area {
+            border: 2px dashed #B8D9C2;
+            background: #F5FBF7;
+            border-radius: 14px;
+            padding: 29px 20px;
+            text-align: center;
+            margin: 5px 0 17px;
+        }
+
+        .upload-icon { font-size: 34px; margin-bottom: 10px; }
+        .upload-area h3 { color: var(--navy); font-size: 16px; margin-bottom: 7px; }
+        .upload-area p { color: var(--muted); font-size: 12px; margin-bottom: 13px; }
+
+        .upload-area input {
+            height: auto;
+            max-width: 420px;
+            padding: 10px;
+            background: white;
+        }
+
+        .photo-note { color: #8793A3; font-size: 11px; margin-top: 12px; }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .history-header h2 { font-size: 19px; }
+
+        .history-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .history-label {
+            background: #EAF1FB;
+            color: var(--navy);
+            border-radius: 30px;
+            padding: 8px 13px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .table-wrapper { overflow-x: auto; width: 100%; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        thead { background: #F0F4FA; }
+
+        th {
+            text-align: left;
+            padding: 15px 14px;
+            color: #52647D;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        td {
+            padding: 16px 14px;
+            border-bottom: 1px solid #EDF1F6;
+            font-size: 12px;
+            color: #526178;
+        }
+
+        tbody tr:hover { background: #F8FAFD; }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            background: #E4F7EA;
+            color: #168044;
+        }
+
+        .status.absent { background: #FDEAEA; color: #BD3F3F; }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 15px;
+            background: #F7F9FC;
+            border: 1px dashed #D8E1ED;
+            border-radius: 13px;
+            color: var(--muted);
+        }
+
+        .empty-icon { font-size: 35px; margin-bottom: 12px; }
+        .empty-state h3 { color: var(--navy); font-size: 16px; margin-bottom: 7px; }
+        .empty-state p { font-size: 12px; }
+
+        /* VOICE ATTENDANCE WORKSPACE */
+
+        .voice-hero {
+            background: linear-gradient(140deg, #102A56, #183D73);
+            border-radius: 18px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .voice-hero h2 { font-size: 23px; margin-bottom: 9px; }
+        .voice-hero p { color: #C7D5E8; font-size: 13px; line-height: 1.7; max-width: 650px; }
+
+        .voice-hero-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 17px;
+            background: rgba(255,255,255,.12);
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            margin-bottom: 17px;
+        }
+
+        .voice-workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 19px;
+        }
+
+        .session-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 15px;
+            background: #F1F5F9;
+            border-radius: 10px;
+            color: #64748B;
+            font-size: 12px;
+            font-weight: 800;
+            margin: 15px 0;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #94A3B8;
+        }
+
+        .session-status.running {
+            background: #E8F8EE;
+            color: #168044;
+        }
+
+        .session-status.running .status-dot {
+            background: #16A34A;
+            box-shadow: 0 0 0 4px rgba(22,163,74,.13);
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .session-actions button { flex: 1; }
+
+        .stop-btn {
+            min-height: 46px;
+            border: 1px solid #F0CACA;
+            border-radius: 9px;
+            background: #FFF1F1;
+            color: #BD3F3F;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .stop-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .voice-instruction {
+            background: #F1F6FD;
+            border: 1px solid #DFE9F6;
+            border-radius: 12px;
+            padding: 17px;
+            margin-top: 16px;
+        }
+
+        .voice-instruction strong {
+            display: block;
+            color: var(--navy);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .voice-instruction p {
+            color: #64748B;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .voice-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #EDF1F6;
+        }
+
+        .voice-stat:last-child { border-bottom: none; }
+        .voice-stat span { color: #64748B; font-size: 12px; font-weight: 700; }
+        .voice-stat strong { color: var(--navy); font-size: 20px; font-family: 'Manrope', sans-serif; }
+
+        .recognition-placeholder {
+            text-align: center;
+            padding: 30px 15px;
+            background: #F7F9FC;
+            border: 1px dashed #D8E1ED;
+            border-radius: 12px;
+            margin-top: 15px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .recognition-placeholder div { font-size: 30px; margin-bottom: 10px; }
+        .recognition-placeholder h3 { color: var(--navy); font-size: 14px; margin-bottom: 6px; }
+        .recognition-placeholder p { color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+        footer {
+            text-align: center;
+            color: #8793A3;
+            font-size: 11px;
+            padding: 22px;
+        }
+
+        @media(max-width: 700px) {
+            .navbar { padding: 10px 17px; min-height: 66px; }
+            .logo img { width: 140px; height: 40px; }
+            .nav-links { gap: 13px; }
+            .nav-links a { font-size: 12px; }
+            .container { padding: 24px 15px 40px; }
+            .page-heading { padding: 27px 22px; border-radius: 17px; }
+            .menu-grid { grid-template-columns: 1fr; gap: 13px; }
+            .menu-card { padding: 18px; }
+            .menu-icon { width: 50px; height: 50px; }
+            .card, .group-photo-card { padding: 20px; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .summary-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                text-align: left;
+            }
+            .summary-item span { margin-bottom: 0; }
+            .history-header { align-items: flex-start; flex-direction: column; }
+            .upload-area { padding: 24px 13px; }
+            .voice-workspace-grid { grid-template-columns: 1fr; }
+            .session-actions { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">
+        <img th:src="@{/img/app_logo.png}" alt="CampusTick Logo">
+    </div>
+    <div class="nav-links">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/logout}">Logout</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <!-- MAIN MENU -->
+
+    <section id="attendanceHome">
+        <div class="page-heading">
+            <div class="badge">TEACHER PORTAL</div>
+            <h1>Attendance <span>Management</span></h1>
+            <p>
+                Welcome to your attendance workspace.
+                Choose an option below to manage your classroom attendance.
+            </p>
+        </div>
+
+        <div class="menu-heading">
+            <h2>What would you like to do?</h2>
+            <p>Select a section to continue. Each feature has its own workspace.</p>
+        </div>
+
+        <div class="menu-grid">
+
+            <button type="button" class="menu-card"
+                    onclick="showAttendanceSection('markSection')">
+                <div class="menu-icon icon-green">✓</div>
+                <div class="menu-info">
+                    <h3>Mark Attendance</h3>
+                    <p>Mark student attendance manually or use voice attendance.</p>
+                </div>
+                <span class="menu-arrow">→</span>
+            </button>
+
+            <button type="button" class="menu-card"
+                    onclick="showAttendanceSection('filterSection')">
+                <div class="menu-icon icon-blue">⌕</div>
+                <div class="menu-info">
+                    <h3>Filter Records</h3>
+                    <p>Find attendance records by subject and date range.</p>
+                </div>
+                <span class="menu-arrow">→</span>
+            </button>
+
+            <button type="button" class="menu-card"
+                    onclick="showAttendanceSection('summarySection')">
+                <div class="menu-icon icon-purple">▥</div>
+                <div class="menu-info">
+                    <h3>Attendance Summary</h3>
+                    <p>View total attendance, present and absent statistics.</p>
+                </div>
+                <span class="menu-arrow">→</span>
+            </button>
+
+            <button type="button" class="menu-card"
+                    onclick="showAttendanceSection('groupPhotoSection')">
+                <div class="menu-icon icon-orange">📸</div>
+                <div class="menu-info">
+                    <h3>Group Photo Attendance</h3>
+                    <p>Upload classroom photos and detect student faces.</p>
+                </div>
+                <span class="menu-arrow">→</span>
+            </button>
+
+            <button type="button" class="menu-card"
+                    onclick="showAttendanceSection('historySection')">
+                <div class="menu-icon icon-sky">▤</div>
+                <div class="menu-info">
+                    <h3>Attendance History</h3>
+                    <p>View previously recorded attendance details.</p>
+                </div>
+                <span class="menu-arrow">→</span>
+            </button>
+
+            <button type="button" class="menu-card"
+                    onclick="showAttendanceSection('voiceSection')">
+                <div class="menu-icon icon-green">🎙️</div>
+                <div class="menu-info">
+                    <h3>Voice Attendance</h3>
+                    <p>Identify students by their voice as they say Present one by one.</p>
+                </div>
+                <span class="menu-arrow">→</span>
+            </button>
+
+        </div>
+    </section>
+
+    <!-- MARK ATTENDANCE -->
+
+    <section id="markSection" class="workspace">
+        <button type="button" class="back-button" onclick="showAttendanceHome()">
+            ← Back to Attendance Menu
+        </button>
+
+        <div class="section-banner">
+            <h2>Mark Attendance</h2>
+            <p>Record attendance for your enrolled students.</p>
+        </div>
+
+        <div class="card">
+            <h2>Student Attendance</h2>
+            <p class="card-description">
+                Record attendance manually or through voice recognition.
+            </p>
+
+            <p th:if="${message}" th:text="${message}" class="message success"></p>
+            <p th:if="${error}" th:text="${error}" class="message error"></p>
+
+            <!-- EXISTING MANUAL VOICE FEATURE - UNCHANGED -->
+            <div class="voice-attendance">
+                <h2>🎙️ Voice Attendance</h2>
+                <p>Speak student ID, subject name and attendance status.</p>
+                <button type="button" id="startVoiceBtn">🎤 Start Voice Attendance</button>
+                <p id="voiceStatus">Click the microphone and start speaking.</p>
+                <p id="voiceResult"></p>
+                <p class="voice-note">
+                    Example: "Student 5, Java, Present". Verify details before submitting.
+                </p>
+            </div>
+
+            <form th:action="@{/attendance/mark}" method="post" id="attendanceForm">
+                <input type="hidden" name="attendanceMethod" id="attendanceMethod" value="Manual">
+
+                <label>Student ID</label>
+                <input type="number" name="studentId" id="studentId"
+                       placeholder="Enter Student ID" min="1" required>
+
+                <label>Select Subject</label>
+                <select name="subjectId" id="subjectId" required>
+                    <option value="">Select Subject</option>
+                    <option th:each="subject : ${subjects}"
+                            th:value="${subject.subjectId}"
+                            th:text="${subject.subjectName + ' (' + subject.courseCode + ')'}">
+                    </option>
+                </select>
+
+                <label>Attendance Status</label>
+                <select name="status" id="status" required>
+                    <option value="">Select Attendance Status</option>
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                </select>
+
+                <button type="submit" class="btn">Mark Attendance</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FILTER RECORDS -->
+
+    <section id="filterSection" class="workspace">
+        <button type="button" class="back-button" onclick="showAttendanceHome()">
+            ← Back to Attendance Menu
+        </button>
+
+        <div class="section-banner">
+            <h2>Filter Attendance Records</h2>
+            <p>Choose a subject and date range to find specific records.</p>
+        </div>
+
+        <div class="card">
+            <h2>Search Attendance</h2>
+            <p class="card-description">
+                Apply filters to view the attendance records you need.
+            </p>
+
+            <form th:action="@{/attendance}" method="get">
+                <label>Select Subject</label>
+                <select name="subjectId">
+                    <option value="">All Subjects</option>
+                    <option th:each="subject : ${subjects}"
+                            th:value="${subject.subjectId}"
+                            th:text="${subject.subjectName}"
+                            th:selected="${selectedSubjectId != null and selectedSubjectId == subject.subjectId}">
+                    </option>
+                </select>
+
+                <label>From Date</label>
+                <input type="date" name="fromDate" th:value="${fromDate}">
+
+                <label>To Date</label>
+                <input type="date" name="toDate" th:value="${toDate}">
+
+                <button type="submit" class="btn">Apply Filter</button>
+                <a th:href="@{/attendance}" class="clear-link">Clear All Filters</a>
+            </form>
+        </div>
+    </section>
+
+    <!-- ATTENDANCE SUMMARY -->
+
+    <section id="summarySection" class="workspace">
+        <button type="button" class="back-button" onclick="showAttendanceHome()">
+            ← Back to Attendance Menu
+        </button>
+
+        <div class="section-banner">
+            <h2>Attendance Summary</h2>
+            <p>Get a quick overview of your classroom attendance records.</p>
+        </div>
+
+        <div class="card summary-card">
+            <h2>Attendance Overview</h2>
+            <p class="card-description">Your current attendance statistics.</p>
+
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span>Total Records</span>
+                    <strong th:text="${totalAttendance}">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Present</span>
+                    <strong th:text="${presentCount}">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Absent</span>
+                    <strong th:text="${absentCount}">0</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GROUP PHOTO ATTENDANCE -->
+
+    <section id="groupPhotoSection" class="workspace">
+        <button type="button" class="back-button" onclick="showAttendanceHome()">
+            ← Back to Attendance Menu
+        </button>
+
+        <div class="section-banner">
+            <h2>Group Photo Attendance</h2>
+            <p>Upload classroom photos for AI-based face detection and attendance review.</p>
+        </div>
+
+        <div class="group-photo-card">
+            <div class="group-photo-header">
+                <div class="section-title-row">
+                    <div class="section-icon">📸</div>
+                    <h2>Upload Classroom Photos</h2>
+                </div>
+                <p>
+                    Upload multiple classroom photos. CampusTick will detect
+                    faces and count how many photos contain each student.
+                </p>
+            </div>
+
+            <form th:action="@{/teacher/group-photo/preview}"
+                  method="post" enctype="multipart/form-data">
+
+                <label>Select Subject</label>
+                <select name="subjectId" required>
+                    <option value="">Choose Subject</option>
+                    <option th:each="subject : ${subjects}"
+                            th:value="${subject.subjectId}"
+                            th:text="${subject.subjectName + ' (' + subject.courseCode + ')'}">
+                    </option>
+                </select>
+
+                <div class="upload-area">
+                    <div class="upload-icon">📷</div>
+                    <h3>Choose Classroom Photos</h3>
+                    <p>Select multiple group photos from your computer.</p>
+                    <input type="file" name="photos" accept="image/*" multiple required>
+                    <p class="photo-note">You can select 5 or more classroom photos.</p>
+                </div>
+
+                <button type="submit" class="btn">
+                    Detect Students & Preview Attendance
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ATTENDANCE HISTORY -->
+
+    <section id="historySection" class="workspace">
+        <button type="button" class="back-button" onclick="showAttendanceHome()">
+            ← Back to Attendance Menu
+        </button>
+
+        <div class="section-banner">
+            <h2>Attendance History</h2>
+            <p>View all previously recorded student attendance details.</p>
+        </div>
+
+        <div class="card">
+            <div class="history-header">
+                <div>
+                    <h2>Attendance Records</h2>
+                    <p>All recorded student attendance details.</p>
+                </div>
+                <div class="history-label">ATTENDANCE HISTORY</div>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(attendanceRecords)}">
+                <div class="empty-icon">📋</div>
+                <h3>No Attendance Records</h3>
+                <p>Attendance records will appear here after they are added.</p>
+            </div>
+
+            <div class="table-wrapper" th:unless="${#lists.isEmpty(attendanceRecords)}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>Course Code</th>
+                        <th>Status</th>
+                        <th>Method</th>
+                        <th>Date & Time</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="record : ${attendanceRecords}">
+                        <td th:text="${record.student.name}"></td>
+                        <td th:text="${record.subject.subjectName}"></td>
+                        <td th:text="${record.subject.courseCode}"></td>
+                        <td>
+                            <span class="status"
+                                  th:classappend="${record.status == 'Absent'} ? ' absent' : ''"
+                                  th:text="${record.status}">
+                            </span>
+                        </td>
+                        <td th:text="${record.attendanceMethod}"></td>
+                        <td>
+                            <span th:if="${record.attendanceTime != null}"
+                                  th:text="${#temporals.format(record.attendanceTime, 'dd-MM-yyyy HH:mm')}">
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- VOICE ATTENDANCE WORKSPACE -->
+
+    <section id="voiceSection" class="workspace">
+
+        <button type="button" class="back-button" onclick="showAttendanceHome()">
+            ← Back to Attendance Menu
+        </button>
+
+        <div class="voice-hero">
+            <div class="voice-hero-icon">🎙️</div>
+            <h2>AI Voice Attendance</h2>
+            <p>
+                Let your students mark their attendance naturally.
+                Each student simply says "Present". CampusTick will identify
+                the speaker using their registered voice profile.
+            </p>
+        </div>
+
+        <div class="voice-workspace-grid">
+
+            <div class="card">
+                <h2>Start Classroom Session</h2>
+                <p class="card-description">
+                    Select the subject and prepare your classroom voice attendance session.
+                </p>
+
+                <form id="voiceSessionForm">
+
+                    <label>Select Subject</label>
+                    <select id="voiceSubjectId" required>
+                        <option value="">Choose Subject</option>
+                        <option th:each="subject : ${subjects}"
+                                th:value="${subject.subjectId}"
+                                th:text="${subject.subjectName + ' (' + subject.courseCode + ')'}">
+                        </option>
+                    </select>
+
+                    <div id="voiceSessionStatus" class="session-status">
+                        <span class="status-dot"></span>
+                        <span id="voiceSessionStatusText">Session not started</span>
+                    </div>
+
+                    <div class="session-actions">
+                        <button type="button" class="btn" id="startVoiceSessionBtn">
+                            🎤 Start Session
+                        </button>
+                        <button type="button" class="stop-btn" id="stopVoiceSessionBtn" disabled>
+                            Stop Session
+                        </button>
+                    </div>
+                </form>
+
+                <div class="voice-instruction">
+                    <strong>How it works</strong>
+                    <p>
+                        1. Teacher selects a subject and starts the session.<br>
+                        2. Each student says "Present" one by one.<br>
+                        3. AI identifies the student's registered voice.<br>
+                        4. Attendance is saved together when the session ends.<br>
+                        5. Five seconds of silence automatically ends the session.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="card">
+                <h2>Live Attendance Overview</h2>
+                <p class="card-description">
+                    Recognized students and session activity will appear here.
+                </p>
+
+                <div class="voice-stat">
+                    <span>Session Subject</span>
+                    <strong id="voiceSelectedSubject">—</strong>
+                </div>
+
+                <div class="voice-stat">
+                    <span>Present Students</span>
+                    <strong id="voicePresentCount">0</strong>
+                </div>
+
+                <div class="voice-stat">
+                    <span>Unknown Voices</span>
+                    <strong id="voiceUnknownCount">0</strong>
+                </div>
+
+                <div class="recognition-placeholder" id="voiceRecognitionPlaceholder">
+                    <div>🎧</div>
+                    <h3>Waiting for Voice Recognition</h3>
+                    <p>
+                        Start a session. Identified students will appear here.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 CampusTick. Smart Attendance for Smart Campus.
+</footer>
+
+<script th:src="@{/js/script.js}"></script>
+
+<script>
+    // --------------------------------------------------
+    // PAGE NAVIGATION
+    // --------------------------------------------------
+
+    function showAttendanceSection(sectionId) {
+        document.getElementById('attendanceHome').style.display = 'none';
+
+        document.querySelectorAll('.workspace').forEach(function(section) {
+            section.classList.remove('active');
+        });
+
+        const selectedSection = document.getElementById(sectionId);
+
+        if (selectedSection) {
+            selectedSection.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function showAttendanceHome() {
+        document.querySelectorAll('.workspace').forEach(function(section) {
+            section.classList.remove('active');
+        });
+
+        document.getElementById('attendanceHome').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+
+    // --------------------------------------------------
+    // VOICE ATTENDANCE SESSION
+    // Existing manual voice attendance above is untouched.
+    // --------------------------------------------------
+
+    const startVoiceSessionBtn = document.getElementById('startVoiceSessionBtn');
+    const stopVoiceSessionBtn = document.getElementById('stopVoiceSessionBtn');
+    const voiceSubjectId = document.getElementById('voiceSubjectId');
+
+    const sessionStatus = document.getElementById('voiceSessionStatus');
+    const sessionStatusText = document.getElementById('voiceSessionStatusText');
+    const selectedSubjectText = document.getElementById('voiceSelectedSubject');
+
+    const presentCountElement = document.getElementById('voicePresentCount');
+    const unknownCountElement = document.getElementById('voiceUnknownCount');
+    const recognitionPlaceholder = document.getElementById('voiceRecognitionPlaceholder');
+
+    let voiceSessionActive = false;
+    let endingSession = false;
+
+    let voiceStream = null;
+    let audioContext = null;
+    let analyser = null;
+    let microphoneSource = null;
+
+    let mediaRecorder = null;
+    let animationFrameId = null;
+
+    // Continuous recorder buffers
+    let audioChunks = [];
+    let preRollChunks = [];
+    let segmentActive = false;
+    let segmentChunks = [];
+    let segmentStartedAt = 0;
+
+    let speechDetected = false;
+    let lastVoiceTime = 0;
+    let speechStartTime = 0;
+
+    let presentCount = 0;
+    let unknownCount = 0;
+
+    const recognizedStudentIds = new Set();
+    const pendingIdentificationRequests = [];
+
+    // Audio configuration
+    const VOICE_THRESHOLD = 0.012;
+    const SEGMENT_SILENCE_DURATION = 2300;
+    const SESSION_SILENCE_DURATION = 5000;
+    const MIN_SPEECH_DURATION = 350;
+    const PRE_ROLL_DURATION = 1200;
+
+    function updateSessionStatus(message, running) {
+        sessionStatusText.textContent = message;
+
+        if (running) {
+            sessionStatus.classList.add('running');
+        } else {
+            sessionStatus.classList.remove('running');
+        }
+    }
+
+    function updateLiveCounts() {
+        presentCountElement.textContent = presentCount;
+        unknownCountElement.textContent = unknownCount;
+    }
+
+    function addRecognitionMessage(title, message, type) {
+        const item = document.createElement('div');
+
+        item.style.cssText =
+            'padding:13px;margin-top:10px;border:1px solid #E5EAF1;' +
+            'border-radius:10px;background:#F8FAFD;text-align:left;';
+
+        const heading = document.createElement('strong');
+
+        heading.textContent = title;
+
+        heading.style.cssText =
+            'display:block;color:' +
+            (type === 'success' ? '#168044' : '#BD3F3F') +
+            ';font-size:13px;margin-bottom:5px;';
+
+        const description = document.createElement('p');
+
+        description.textContent = message;
+
+        description.style.cssText =
+            'color:#64748B;font-size:11px;line-height:1.6;';
+
+        item.appendChild(heading);
+        item.appendChild(description);
+
+        recognitionPlaceholder.prepend(item);
+    }
+
+    function getAudioMimeType() {
+        if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+            return 'audio/webm;codecs=opus';
+        }
+
+        if (MediaRecorder.isTypeSupported('audio/webm')) {
+            return 'audio/webm';
+        }
+
+        return '';
+    }
+
+    function calculateAudioLevel() {
+        if (!analyser) {
+            return 0;
+        }
+
+        const data = new Uint8Array(analyser.fftSize);
+
+        analyser.getByteTimeDomainData(data);
+
+        let sum = 0;
+
+        for (let i = 0; i < data.length; i++) {
+            const normalized = (data[i] - 128) / 128;
+            sum += normalized * normalized;
+        }
+
+        return Math.sqrt(sum / data.length);
+    }
+
+    function addPreRollChunk(chunk) {
+        preRollChunks.push({
+            blob: chunk,
+            time: Date.now()
+        });
+
+        const cutoff = Date.now() - PRE_ROLL_DURATION;
+
+        preRollChunks = preRollChunks.filter(function(item) {
+            return item.time >= cutoff;
+        });
+    }
+
+    function startVoiceSegment() {
+        if (segmentActive) {
+            return;
+        }
+
+        segmentActive = true;
+        segmentStartedAt = Date.now();
+
+        // Keep a little audio from before speech detection
+        // so the beginning of the spoken word is not lost.
+        segmentChunks = preRollChunks.map(function(item) {
+            return item.blob;
+        });
+
+        preRollChunks = [];
+    }
+
+    function finishVoiceSegment() {
+        if (!segmentActive) {
+            return;
+        }
+
+        const duration = Date.now() - segmentStartedAt;
+
+        const chunksToSend = segmentChunks.slice();
+
+        segmentActive = false;
+        segmentChunks = [];
+        segmentStartedAt = 0;
+
+        if (chunksToSend.length === 0) {
+            return;
+        }
+
+        const mimeType =
+            mediaRecorder && mediaRecorder.mimeType
+                ? mediaRecorder.mimeType
+                : 'audio/webm';
+
+        const audioBlob = new Blob(chunksToSend, {
+            type: mimeType
+        });
+
+        console.log(
+            'Voice segment ready:',
+            audioBlob.size,
+            'bytes, approximate duration:',
+            duration,
+            'ms'
+        );
+
+        if (audioBlob.size < 1000) {
+            console.warn('Audio segment too small. Ignoring it.');
+            return;
+        }
+
+        const requestPromise = sendAudioToBackend(audioBlob);
+
+        pendingIdentificationRequests.push(requestPromise);
+    }
+
+    function handleRecorderData(event) {
+        if (!event.data || event.data.size === 0) {
+            return;
+        }
+
+        if (segmentActive) {
+            segmentChunks.push(event.data);
+        } else {
+            addPreRollChunk(event.data);
+        }
+    }
+
+    function monitorMicrophone() {
+        if (!voiceSessionActive || endingSession) {
+            return;
+        }
+
+        const audioLevel = calculateAudioLevel();
+        const currentTime = Date.now();
+
+        if (audioLevel > VOICE_THRESHOLD) {
+
+            if (!speechDetected) {
+                speechDetected = true;
+                speechStartTime = currentTime;
+
+                startVoiceSegment();
+
+                updateSessionStatus(
+                    'Voice detected — listening to student...',
+                    true
+                );
+            }
+
+            lastVoiceTime = currentTime;
+        }
+
+        // Finish an individual voice segment after silence.
+        if (
+            segmentActive &&
+            speechDetected &&
+            currentTime - lastVoiceTime >= SEGMENT_SILENCE_DURATION &&
+            currentTime - speechStartTime >= MIN_SPEECH_DURATION
+        ) {
+            finishVoiceSegment();
+
+            speechDetected = false;
+            speechStartTime = 0;
+
+            updateSessionStatus(
+                'Voice received — listening for the next student...',
+                true
+            );
+        }
+
+        // End the complete classroom session after 5 seconds
+        // of silence following the last detected speech.
+        if (
+            lastVoiceTime > 0 &&
+            currentTime - lastVoiceTime >= SESSION_SILENCE_DURATION
+        ) {
+            finishVoiceSession(true);
+            return;
+        }
+
+        animationFrameId = requestAnimationFrame(monitorMicrophone);
+    }
+
+
+    // --------------------------------------------------
+    // SEND ONE STUDENT'S AUDIO TO PYTHON THROUGH JAVA
+    // --------------------------------------------------
+
+    async function sendAudioToBackend(audioBlob) {
+        try {
+            if (!voiceSubjectId.value) {
+                throw new Error('Subject is not selected.');
+            }
+
+            if (!endingSession) {
+                updateSessionStatus(
+                    'AI is identifying the speaker...',
+                    true
+                );
+            }
+
+            const formData = new FormData();
+
+            formData.append('subjectId', voiceSubjectId.value);
+            formData.append('audio', audioBlob, 'attendance-voice.webm');
+
+            const response = await fetch('/api/voice-attendance/identify', {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin'
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Invalid response received from server.');
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || 'Server error: ' + response.status
+                );
+            }
+
+            console.log('Voice identification response:', result);
+
+            // Backend response for a recognized student.
+            if (
+                result.status === 'identified' ||
+                result.identified === true
+            ) {
+                const studentId = Number(result.studentId);
+
+                if (!Number.isFinite(studentId) || studentId <= 0) {
+                    throw new Error('Student ID missing in identification response.');
+                }
+
+                // Add only once, even if the same student speaks again.
+                if (!recognizedStudentIds.has(studentId)) {
+                    recognizedStudentIds.add(studentId);
+                    presentCount++;
+
+                    updateLiveCounts();
+
+                    addRecognitionMessage(
+                        '✓ ' + (result.studentName || 'Student identified'),
+                        result.message || 'Voice successfully identified. Attendance will be saved at the end of the session.',
+                        'success'
+                    );
+                } else {
+                    addRecognitionMessage(
+                        'Already Identified',
+                        (result.studentName || 'This student') +
+                        ' has already been identified in this session.',
+                        'success'
+                    );
+                }
+
+            } else if (result.status === 'unknown_speaker') {
+
+                unknownCount++;
+
+                updateLiveCounts();
+
+                addRecognitionMessage(
+                    'Unknown Voice',
+                    result.message || 'Student voice could not be recognized.',
+                    'error'
+                );
+
+            } else if (result.status === 'invalid_command') {
+
+                addRecognitionMessage(
+                    'Invalid Command',
+                    result.message || 'Please say Present clearly.',
+                    'error'
+                );
+
+            } else {
+
+                addRecognitionMessage(
+                    'Not Identified',
+                    result.message || 'Could not identify this voice.',
+                    'error'
+                );
+            }
+
+            if (!endingSession) {
+                updateSessionStatus(
+                    'Microphone is active — waiting for next student',
+                    true
+                );
+            }
+
+        } catch (error) {
+            console.error('Voice identification error:', error);
+
+            addRecognitionMessage(
+                'Connection Error',
+                error.message || 'Could not connect to the attendance server.',
+                'error'
+            );
+
+            if (!endingSession) {
+                updateSessionStatus(
+                    'Identification error — microphone is still active',
+                    true
+                );
+            }
+        }
+    }
+
+
+    // --------------------------------------------------
+    // SAVE ALL IDENTIFIED STUDENTS IN ONE REQUEST
+    // --------------------------------------------------
+
+    async function saveVoiceAttendanceBatch() {
+        const studentIds = Array.from(recognizedStudentIds);
+
+        updateSessionStatus(
+            'Saving attendance for ' + studentIds.length + ' student(s)...',
+            false
+        );
+
+        try {
+            const response = await fetch(
+                '/api/voice-attendance/complete-session',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        subjectId: Number(voiceSubjectId.value),
+                        studentIds: studentIds
+                    })
+                }
+            );
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Invalid response while saving attendance.');
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || 'Could not save attendance. Server error: ' + response.status
+                );
+            }
+
+            console.log('Batch attendance response:', result);
+
+            if (result.status === 'completed' || result.completed === true) {
+                const savedCount = Number(result.savedCount || 0);
+
+                addRecognitionMessage(
+                    '✓ Attendance Saved',
+                    savedCount + ' student(s) attendance saved successfully.',
+                    'success'
+                );
+
+                updateSessionStatus(
+                    'Session completed — ' + savedCount + ' attendance record(s) saved',
+                    false
+                );
+
+            } else if (result.status === 'empty_session') {
+
+                addRecognitionMessage(
+                    'No Attendance Saved',
+                    result.message || 'No student was identified in this session.',
+                    'error'
+                );
+
+                updateSessionStatus(
+                    'Session completed — no students identified',
+                    false
+                );
+
+            } else {
+
+                addRecognitionMessage(
+                    'Session Result',
+                    result.message || 'Session processing completed.',
+                    result.savedCount > 0 ? 'success' : 'error'
+                );
+
+                updateSessionStatus(
+                    result.message || 'Session completed',
+                    false
+                );
+            }
+
+        } catch (error) {
+            console.error('Batch attendance save error:', error);
+
+            addRecognitionMessage(
+                'Attendance Save Error',
+                error.message || 'Could not save attendance.',
+                'error'
+            );
+
+            updateSessionStatus(
+                'Session stopped, but attendance could not be saved',
+                false
+            );
+        }
+    }
+
+
+    // --------------------------------------------------
+    // RELEASE MICROPHONE AND AUDIO RESOURCES
+    // --------------------------------------------------
+
+    function releaseAudioResources() {
+        if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+        }
+
+        if (voiceStream) {
+            voiceStream.getTracks().forEach(function(track) {
+                track.stop();
+            });
+
+            voiceStream = null;
+        }
+
+        if (audioContext && audioContext.state !== 'closed') {
+            audioContext.close().catch(function(error) {
+                console.warn('Audio context close error:', error);
+            });
+        }
+
+        audioContext = null;
+        analyser = null;
+        microphoneSource = null;
+    }
+
+
+    // --------------------------------------------------
+    // START VOICE SESSION
+    // --------------------------------------------------
+
+    async function startVoiceSession() {
+        if (voiceSessionActive || endingSession) {
+            return;
+        }
+
+        if (!voiceSubjectId.value) {
+            alert('Please select a subject first.');
+            voiceSubjectId.focus();
+            return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert('Microphone access is not supported. Please use localhost or HTTPS.');
+            return;
+        }
+
+        if (!window.MediaRecorder) {
+            alert('Your browser does not support audio recording.');
+            return;
+        }
+
+        try {
+            updateSessionStatus('Requesting microphone permission...', false);
+
+            voiceStream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
+            });
+
+            const AudioContextClass =
+                window.AudioContext || window.webkitAudioContext;
+
+            audioContext = new AudioContextClass();
+
+            if (audioContext.state === 'suspended') {
+                await audioContext.resume();
+            }
+
+            microphoneSource =
+                audioContext.createMediaStreamSource(voiceStream);
+
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 2048;
+            analyser.smoothingTimeConstant = 0.2;
+
+            microphoneSource.connect(analyser);
+
+            const mimeType = getAudioMimeType();
+
+            mediaRecorder = mimeType
+                ? new MediaRecorder(voiceStream, { mimeType: mimeType })
+                : new MediaRecorder(voiceStream);
+
+            // Reset all session data.
+            audioChunks = [];
+            preRollChunks = [];
+            segmentChunks = [];
+            segmentActive = false;
+            segmentStartedAt = 0;
+
+            speechDetected = false;
+            lastVoiceTime = 0;
+            speechStartTime = 0;
+
+            presentCount = 0;
+            unknownCount = 0;
+
+            recognizedStudentIds.clear();
+            pendingIdentificationRequests.length = 0;
+
+            updateLiveCounts();
+
+            recognitionPlaceholder.innerHTML = '';
+
+            const initialMessage = document.createElement('p');
+
+            initialMessage.textContent =
+                'Microphone is active. Students can now say Present one by one.';
+
+            initialMessage.style.cssText =
+                'color:#64748B;font-size:12px;line-height:1.7;';
+
+            recognitionPlaceholder.appendChild(initialMessage);
+
+            const selectedOption =
+                voiceSubjectId.options[voiceSubjectId.selectedIndex];
+
+            selectedSubjectText.textContent = selectedOption.text;
+
+            voiceSessionActive = true;
+            endingSession = false;
+
+            voiceSubjectId.disabled = true;
+            startVoiceSessionBtn.disabled = true;
+            stopVoiceSessionBtn.disabled = false;
+
+            // One continuous recording. It is NOT restarted
+            // after every student's voice identification.
+            mediaRecorder.ondataavailable = handleRecorderData;
+
+            mediaRecorder.onerror = function(event) {
+                console.error('MediaRecorder error:', event.error);
+
+                addRecognitionMessage(
+                    'Recording Error',
+                    'The browser encountered an audio recording error.',
+                    'error'
+                );
+            };
+
+            mediaRecorder.start(250);
+
+            updateSessionStatus(
+                'Listening — microphone is active',
+                true
+            );
+
+            monitorMicrophone();
+
+        } catch (error) {
+            console.error('Microphone startup error:', error);
+
+            voiceSessionActive = false;
+            endingSession = false;
+
+            releaseAudioResources();
+
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                try {
+                    mediaRecorder.stop();
+                } catch (stopError) {
+                    console.warn(stopError);
+                }
+            }
+
+            mediaRecorder = null;
+
+            voiceSubjectId.disabled = false;
+            startVoiceSessionBtn.disabled = false;
+            stopVoiceSessionBtn.disabled = true;
+
+            updateSessionStatus('Session not started', false);
+
+            alert(
+                'Microphone could not be started. Allow microphone permission and try again.'
+            );
+        }
+    }
+
+
+    // --------------------------------------------------
+    // STOP SESSION AND SAVE ATTENDANCE
+    // --------------------------------------------------
+
+    async function finishVoiceSession(automaticStop) {
+        if (!voiceSessionActive || endingSession) {
+            return;
+        }
+
+        endingSession = true;
+        voiceSessionActive = false;
+
+        stopVoiceSessionBtn.disabled = true;
+
+        if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+        }
+
+        updateSessionStatus(
+            automaticStop
+                ? 'Five seconds of silence detected — ending session...'
+                : 'Stopping session — processing remaining audio...',
+            false
+        );
+
+        // Stop the recorder and wait for its final dataavailable event.
+        let recorderStopped = Promise.resolve();
+
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            recorderStopped = new Promise(function(resolve) {
+                mediaRecorder.addEventListener('stop', resolve, { once: true });
+            });
+
+            mediaRecorder.stop();
+        }
+
+        // Flush any final voice segment after recorder has stopped.
+        await recorderStopped;
+
+        if (segmentActive) {
+            finishVoiceSegment();
+        }
+
+        releaseAudioResources();
+
+        // Wait until every identification request has finished.
+        await Promise.allSettled(
+            pendingIdentificationRequests.slice()
+        );
+
+        // Save the identified students together.
+        await saveVoiceAttendanceBatch();
+
+        mediaRecorder = null;
+
+        audioChunks = [];
+        preRollChunks = [];
+        segmentChunks = [];
+
+        segmentActive = false;
+        speechDetected = false;
+
+        voiceSubjectId.disabled = false;
+        startVoiceSessionBtn.disabled = false;
+        stopVoiceSessionBtn.disabled = true;
+
+        endingSession = false;
+
+        console.log(
+            'Voice session finished. Identified student IDs:',
+            Array.from(recognizedStudentIds)
+        );
+    }
+
+
+    // --------------------------------------------------
+    // BUTTON EVENTS
+    // --------------------------------------------------
+
+    if (startVoiceSessionBtn && stopVoiceSessionBtn) {
+        startVoiceSessionBtn.addEventListener(
+            'click',
+            startVoiceSession
+        );
+
+        stopVoiceSessionBtn.addEventListener(
+            'click',
+            function() {
+                finishVoiceSession(false);
+            }
+        );
+    }
+
+
+    // --------------------------------------------------
+    // CLEANUP WHEN TEACHER LEAVES THE PAGE
+    // --------------------------------------------------
+
+    window.addEventListener('beforeunload', function() {
+        voiceSessionActive = false;
+        endingSession = true;
+
+        if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
+        }
+
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.ondataavailable = null;
+
+            try {
+                mediaRecorder.stop();
+            } catch (error) {
+                console.warn(error);
+            }
+        }
+
+        releaseAudioResources();
+    });
+
+</script>
+
+</body>
+</html>

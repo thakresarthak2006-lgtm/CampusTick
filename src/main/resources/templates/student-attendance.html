@@ -1,0 +1,1321 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusTick | My Attendance</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #102A56;
+            --navy-dark: #0B1F40;
+            --green: #16A34A;
+            --bg: #EEF3F9;
+            --text: #1D2B42;
+            --muted: #7A8799;
+            --border: #E5EAF1;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            min-height: 74px;
+            background: white;
+            padding: 12px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 3px 20px rgba(16,42,86,.06);
+        }
+
+        .logo img {
+            width: 165px;
+            height: 45px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #52647D;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 11px 16px;
+            border-radius: 9px;
+            transition: .2s;
+        }
+
+        .nav-links a:hover {
+            background: #EDF2F8;
+            color: var(--navy);
+        }
+
+        .nav-links a:last-child {
+            background: #FFF0EE;
+            color: #C44D45;
+        }
+
+        .nav-links a:last-child:hover {
+            background: #FCE2DF;
+        }
+
+        /* MAIN */
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 38px 25px 55px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            margin-bottom: 9px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            color: var(--navy);
+            font-size: clamp(27px, 4vw, 35px);
+            margin-bottom: 9px;
+        }
+
+        .page-heading h1 span {
+            color: var(--green);
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* WELCOME BANNER */
+
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #0B1F40, #183D73);
+            color: white;
+            border-radius: 20px;
+            padding: 28px 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px rgba(16,42,86,.12);
+        }
+
+        .welcome-banner::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border: 30px solid rgba(255,255,255,.05);
+            border-radius: 50%;
+            right: -35px;
+            top: -95px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-banner h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-banner p {
+            color: #C5D2E5;
+            font-size: 12px;
+        }
+
+        .welcome-tag {
+            display: inline-block;
+            margin-top: 17px;
+            background: rgba(22,163,74,.18);
+            color: #A5E8B9;
+            padding: 7px 11px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        /* STATISTICS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 27px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 21px;
+            box-shadow: 0 6px 20px rgba(16,42,86,.04);
+            transition: .25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(16,42,86,.08);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            background: #EAF1FB;
+            border-radius: 11px;
+            font-size: 18px;
+        }
+
+        .stat-value {
+            color: var(--navy);
+            font-family: 'Manrope', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .stat-card.highlight {
+            background: linear-gradient(145deg, #138444, #0C6634);
+            border: none;
+        }
+
+        .stat-card.highlight .stat-label {
+            color: #D5F2DF;
+        }
+
+        .stat-card.highlight .stat-value {
+            color: white;
+        }
+
+        .stat-card.highlight .stat-icon {
+            background: rgba(255,255,255,.15);
+            color: white;
+        }
+
+        .stat-note {
+            color: #9AA5B4;
+            font-size: 10px;
+            margin-top: 7px;
+        }
+
+        .stat-card.highlight .stat-note {
+            color: #C7EAD2;
+        }
+
+        /* COMMON CARDS */
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 6px 22px rgba(16,42,86,.04);
+        }
+
+        .card-heading {
+            margin-bottom: 20px;
+        }
+
+        .card-heading h2 {
+            color: var(--navy);
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .card-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* FACE ATTENDANCE */
+
+        .face-card {
+            margin-bottom: 25px;
+        }
+
+        .face-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .face-heading-icon {
+            width: 46px;
+            height: 46px;
+            background: #EAF1FB;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 21px;
+        }
+
+        .face-heading h2 {
+            color: var(--navy);
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .face-heading p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .face-message {
+            padding: 13px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .face-success {
+            background: #E8F8EE;
+            color: #168044;
+            border: 1px solid #CDEDD8;
+        }
+
+        .face-error {
+            background: #FFF0EE;
+            color: #B83A3A;
+            border: 1px solid #F6D4D0;
+        }
+
+        .face-layout {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        .camera-box {
+            background: #0B1F40;
+            border-radius: 15px;
+            min-height: 310px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-box video {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            display: none;
+            transform: scaleX(-1);
+        }
+
+        .camera-placeholder {
+            color: #D0DCEB;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .camera-placeholder .camera-icon {
+            font-size: 45px;
+            margin-bottom: 13px;
+        }
+
+        .camera-placeholder h3 {
+            font-size: 16px;
+        }
+
+        .camera-placeholder p {
+            font-size: 11px;
+            color: #AABBD2;
+            margin-top: 8px;
+        }
+
+        .camera-status {
+            color: #687B95;
+            font-size: 11px;
+            margin-top: 11px;
+            line-height: 1.5;
+        }
+
+        .camera-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 14px;
+        }
+
+        .face-btn {
+            border: none;
+            border-radius: 9px;
+            padding: 12px 16px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .face-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .primary-btn {
+            background: var(--green);
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #12833B;
+        }
+
+        .secondary-btn {
+            background: #EAF1FB;
+            color: var(--navy);
+        }
+
+        .secondary-btn:hover {
+            background: #DCE7F5;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--navy);
+            color: white;
+            margin-top: 17px;
+            padding: 15px;
+            font-size: 12px;
+        }
+
+        .submit-btn:hover {
+            background: #183D73;
+        }
+
+        .face-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* FACE INSTRUCTIONS */
+
+        .face-instructions {
+            background: #F6F8FC;
+            border: 1px solid #E5EAF1;
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .face-instructions h3 {
+            color: var(--navy);
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .face-instructions ol {
+            padding-left: 19px;
+            color: #68778C;
+            font-size: 11px;
+            line-height: 2.2;
+        }
+
+        .face-instructions label {
+            display: block;
+            color: #40516A;
+            font-size: 11px;
+            font-weight: 800;
+            margin: 20px 0 9px;
+        }
+
+        .face-instructions select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #DCE4EF;
+            border-radius: 9px;
+            background: white;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .face-instructions select:focus {
+            border-color: var(--green);
+        }
+
+        .privacy-note {
+            color: #8290A2;
+            font-size: 10px;
+            line-height: 1.7;
+            margin-top: 13px;
+        }
+
+        /* CONTENT GRID */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: .85fr 1.4fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* SUBJECT LIST */
+
+        .subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .subject-item {
+            background: #F6F8FC;
+            border: 1px solid #E5EAF1;
+            border-radius: 12px;
+            padding: 15px;
+            transition: .2s;
+        }
+
+        .subject-item:hover {
+            border-color: #B6C9E1;
+            background: #F0F5FC;
+        }
+
+        .subject-item h3 {
+            color: var(--navy);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .subject-item span {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .subject-item strong {
+            color: #315A91;
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            background: #F6F8FC;
+            border: 1px dashed #DCE4EF;
+            border-radius: 12px;
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state h3 {
+            color: var(--navy);
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .empty-state p {
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* ATTENDANCE HISTORY */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #EDF1F6;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 680px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #F0F4FA;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 13px;
+            color: #52647D;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 13px;
+            border-bottom: 1px solid #EDF1F6;
+            color: #64748B;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: .2s;
+        }
+
+        tbody tr:hover {
+            background: #F8FAFD;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .subject-cell {
+            color: var(--navy);
+            font-weight: 800;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .present {
+            background: #E8F8EE;
+            color: #168044;
+        }
+
+        .absent {
+            background: #FFF0EE;
+            color: #C44D45;
+        }
+
+        .other-status {
+            background: #EDF1F6;
+            color: #596B82;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            color: #8793A3;
+            font-size: 11px;
+            padding: 22px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 950px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid,
+            .face-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                min-height: 65px;
+                padding: 10px 15px;
+            }
+
+            .logo img {
+                width: 135px;
+                height: 40px;
+            }
+
+            .nav-links {
+                gap: 3px;
+            }
+
+            .nav-links a {
+                padding: 9px 10px;
+                font-size: 10px;
+            }
+
+            .container {
+                padding: 27px 14px 40px;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .welcome-banner {
+                padding: 23px 20px;
+            }
+
+            .welcome-banner h2 {
+                font-size: 19px;
+            }
+
+            .stats-grid {
+                gap: 11px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .stat-value {
+                font-size: 25px;
+            }
+
+            .stat-icon {
+                width: 33px;
+                height: 33px;
+                font-size: 15px;
+            }
+
+            .card {
+                padding: 18px 15px;
+            }
+
+            .face-heading h2 {
+                font-size: 16px;
+            }
+
+            .camera-box {
+                min-height: 230px;
+            }
+
+            .camera-box video {
+                height: 250px;
+            }
+
+            .camera-actions {
+                gap: 7px;
+            }
+
+            .face-btn {
+                padding: 11px 12px;
+                font-size: 10px;
+            }
+
+            .face-instructions {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 370px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        <img th:src="@{/img/app_logo.png}" alt="CampusTick Logo">
+    </div>
+
+    <div class="nav-links">
+        <a th:href="@{/student-dashboard}">Dashboard</a>
+        <a th:href="@{/logout}">Logout</a>
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <!-- PAGE HEADING -->
+
+    <section class="page-heading">
+
+        <div class="eyebrow">STUDENT PORTAL</div>
+
+        <h1>My <span>Attendance</span></h1>
+
+        <p>
+            Track your attendance, enrolled subjects and academic participation.
+        </p>
+
+    </section>
+
+    <!-- WELCOME BANNER -->
+
+    <section class="welcome-banner">
+
+        <div class="welcome-content">
+
+            <h2 th:text="'Welcome, ' + ${student.name} + '!'">
+                Welcome, Student!
+            </h2>
+
+            <p>Here is your personal attendance overview.</p>
+
+            <span class="welcome-tag">YOUR ACADEMIC OVERVIEW</span>
+
+        </div>
+
+    </section>
+
+    <!-- ATTENDANCE STATISTICS -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-label">Total Subjects</div>
+                <div class="stat-icon">📚</div>
+            </div>
+
+            <div class="stat-value" th:text="${totalSubjects}">0</div>
+
+            <p class="stat-note">Currently enrolled subjects</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-label">Total Attendance</div>
+                <div class="stat-icon">📊</div>
+            </div>
+
+            <div class="stat-value" th:text="${totalAttendance}">0</div>
+
+            <p class="stat-note">Total attendance records</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-label">Present Records</div>
+                <div class="stat-icon">✓</div>
+            </div>
+
+            <div class="stat-value" th:text="${presentCount}">0</div>
+
+            <p class="stat-note">Classes attended</p>
+
+        </div>
+
+        <div class="stat-card highlight">
+
+            <div class="stat-top">
+                <div class="stat-label">Attendance Percentage</div>
+                <div class="stat-icon">★</div>
+            </div>
+
+            <div class="stat-value"
+                 th:text="${attendancePercentage} + '%'">0%</div>
+
+            <p class="stat-note">Your overall attendance</p>
+
+        </div>
+
+    </section>
+
+    <!-- FACE ATTENDANCE -->
+
+    <section class="card face-card">
+
+        <div class="face-heading">
+
+            <div class="face-heading-icon">📸</div>
+
+            <div>
+                <h2>Face Recognition Attendance</h2>
+                <p>Verify your registered face to mark your attendance.</p>
+            </div>
+
+        </div>
+
+        <div th:if="${faceMessage}"
+             class="face-message face-success"
+             th:text="${faceMessage}">
+        </div>
+
+        <div th:if="${faceError}"
+             class="face-message face-error"
+             th:text="${faceError}">
+        </div>
+
+        <div class="face-layout">
+
+            <!-- CAMERA SECTION -->
+
+            <div>
+
+                <div class="camera-box">
+
+                    <video id="faceAttendanceVideo"
+                           autoplay
+                           playsinline>
+                    </video>
+
+                    <div class="camera-placeholder"
+                         id="cameraPlaceholder">
+
+                        <div class="camera-icon">📷</div>
+
+                        <h3>Face Verification Camera</h3>
+
+                        <p>Start your camera to capture your face.</p>
+
+                    </div>
+
+                </div>
+
+                <canvas id="faceAttendanceCanvas" hidden></canvas>
+
+                <p class="camera-status"
+                   id="cameraStatus"
+                   style="color:#687B95;">
+                    Camera is not started.
+                </p>
+
+                <div class="camera-actions">
+
+                    <button type="button"
+                            class="face-btn primary-btn"
+                            id="startFaceCamera">
+                        Start Camera
+                    </button>
+
+                    <button type="button"
+                            class="face-btn secondary-btn"
+                            id="captureFace">
+                        Capture Face
+                    </button>
+
+                    <button type="button"
+                            class="face-btn secondary-btn"
+                            id="stopFaceCamera">
+                        Stop Camera
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- INSTRUCTIONS AND FORM -->
+
+            <div class="face-instructions">
+
+                <h3>How to Mark Attendance</h3>
+
+                <ol>
+                    <li>Select your enrolled subject.</li>
+                    <li>Allow camera permission.</li>
+                    <li>Keep your face clearly visible.</li>
+                    <li>Click Capture Face.</li>
+                    <li>Submit for face verification.</li>
+                </ol>
+
+                <form id="faceAttendanceForm"
+                      th:action="@{/student/face-attendance}"
+                      method="post">
+
+                    <label for="faceSubject">
+                        Select Subject
+                    </label>
+
+                    <select id="faceSubject"
+                            name="subjectId"
+                            required>
+
+                        <option value="">Choose your subject</option>
+
+                        <option th:each="enrollment : ${enrollments}"
+                                th:value="${enrollment.subject.subjectId}"
+                                th:text="${enrollment.subject.subjectName}">
+                        </option>
+
+                    </select>
+
+                    <input type="hidden"
+                           name="faceImage"
+                           id="attendanceFaceImage">
+
+                    <button type="submit"
+                            class="face-btn submit-btn"
+                            id="submitFaceAttendance"
+                            disabled>
+                        Verify & Mark Attendance
+                    </button>
+
+                </form>
+
+                <p class="privacy-note">
+                    Your captured face will be compared with your registered face profile.
+                    Manual attendance remains available as an alternative.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- SUBJECTS AND ATTENDANCE HISTORY -->
+
+    <section class="content-grid">
+
+        <!-- ENROLLED SUBJECTS -->
+
+        <div class="card">
+
+            <div class="card-heading">
+
+                <h2>My Enrolled Subjects</h2>
+
+                <p>Subjects you are currently enrolled in.</p>
+
+            </div>
+
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(enrollments)}">
+
+                <div class="empty-icon">📚</div>
+
+                <h3>No Subjects Yet</h3>
+
+                <p>You have not enrolled in any subjects yet.</p>
+
+            </div>
+
+            <div class="subject-list"
+                 th:unless="${#lists.isEmpty(enrollments)}">
+
+                <div class="subject-item"
+                     th:each="enrollment : ${enrollments}">
+
+                    <h3 th:text="${enrollment.subject.subjectName}">
+                        Subject Name
+                    </h3>
+
+                    <span>
+                        Course Code:
+                        <strong th:text="${enrollment.subject.courseCode}"></strong>
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ATTENDANCE HISTORY -->
+
+        <div class="card">
+
+            <div class="card-heading">
+
+                <h2>Attendance History</h2>
+
+                <p>Your recorded attendance details.</p>
+
+            </div>
+
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(attendanceRecords)}">
+
+                <div class="empty-icon">📭</div>
+
+                <h3>No Attendance Records</h3>
+
+                <p>Your attendance history will appear here once recorded.</p>
+
+            </div>
+
+            <div class="table-wrapper"
+                 th:unless="${#lists.isEmpty(attendanceRecords)}">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Method</th>
+                        <th>Date & Time</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="record : ${attendanceRecords}">
+
+                        <td class="subject-cell"
+                            th:text="${record.subject.subjectName}">
+                            Subject
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${record.status == 'Present'} ? 'present' : (${record.status == 'Absent'} ? 'absent' : 'other-status')"
+                                  th:text="${record.status}">
+                                Present
+                            </span>
+                        </td>
+
+                        <td th:text="${record.attendanceMethod}">
+                            Manual
+                        </td>
+
+                        <td>
+                            <span th:if="${record.attendanceTime != null}"
+                                  th:text="${#temporals.format(record.attendanceTime, 'dd-MM-yyyy HH:mm')}">
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 CampusTick. Smart Attendance for Smart Campus.
+</footer>
+
+<script th:src="@{/js/script.js}"></script>
+
+<script>
+
+    const video = document.getElementById("faceAttendanceVideo");
+    const canvas = document.getElementById("faceAttendanceCanvas");
+
+    const startButton = document.getElementById("startFaceCamera");
+    const captureButton = document.getElementById("captureFace");
+    const stopButton = document.getElementById("stopFaceCamera");
+
+    const placeholder = document.getElementById("cameraPlaceholder");
+    const cameraStatus = document.getElementById("cameraStatus");
+
+    const faceImageInput = document.getElementById("attendanceFaceImage");
+    const attendanceForm = document.getElementById("faceAttendanceForm");
+    const submitButton = document.getElementById("submitFaceAttendance");
+
+    let cameraStream = null;
+
+    // Start camera
+    startButton.addEventListener("click", async function () {
+
+        try {
+
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+
+            faceImageInput.value = "";
+            submitButton.disabled = true;
+
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: "user",
+                    width: { ideal: 640 },
+                    height: { ideal: 480 }
+                },
+                audio: false
+            });
+
+            video.srcObject = cameraStream;
+
+            video.style.display = "block";
+            placeholder.style.display = "none";
+
+            await video.play();
+
+            cameraStatus.textContent =
+                "Camera is running. Keep your face clearly visible.";
+
+        } catch (error) {
+
+            cameraStatus.textContent =
+                "Camera access failed. Please allow camera permission and try again.";
+
+            console.error("Camera error:", error);
+        }
+
+    });
+
+    // Capture face
+    captureButton.addEventListener("click", function () {
+
+        if (!cameraStream || !video.videoWidth) {
+
+            cameraStatus.textContent =
+                "Please start the camera before capturing your face.";
+
+            return;
+        }
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const context = canvas.getContext("2d");
+
+        // Mirror the captured image to match the preview
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+
+        context.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        const imageData = canvas.toDataURL("image/jpeg", 0.90);
+
+        faceImageInput.value = imageData;
+
+        submitButton.disabled = false;
+
+        cameraStatus.textContent =
+            "Face captured successfully! You can now submit for verification.";
+
+        // Stop camera after capture
+        cameraStream.getTracks().forEach(track => track.stop());
+
+        cameraStream = null;
+
+        video.style.display = "none";
+        placeholder.style.display = "flex";
+
+        placeholder.innerHTML =
+            "<div class='camera-icon'>✅</div>" +
+            "<h3>Face Captured</h3>" +
+            "<p>Your image is ready for verification.</p>";
+
+    });
+
+    // Stop camera
+    stopButton.addEventListener("click", function () {
+
+        if (cameraStream) {
+
+            cameraStream.getTracks().forEach(track => track.stop());
+
+            cameraStream = null;
+        }
+
+        video.style.display = "none";
+        placeholder.style.display = "flex";
+
+        cameraStatus.textContent = "Camera stopped.";
+
+    });
+
+    // Validate before form submission
+    attendanceForm.addEventListener("submit", function (event) {
+
+        if (!faceImageInput.value) {
+
+            event.preventDefault();
+
+            cameraStatus.textContent =
+                "Please capture your face before submitting.";
+
+            return;
+        }
+
+        if (!document.getElementById("faceSubject").value) {
+
+            event.preventDefault();
+
+            cameraStatus.textContent =
+                "Please select a subject first.";
+        }
+
+    });
+
+    // Stop camera when leaving the page
+    window.addEventListener("beforeunload", function () {
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

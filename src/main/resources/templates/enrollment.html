@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusTick | Student Enrollment</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'DM Sans', sans-serif;
+            background: #EEF3F9;
+            color: #172B4D;
+        }
+
+        .navbar {
+            min-height: 76px;
+            padding: 12px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            box-shadow: 0 4px 20px rgba(16,42,86,0.06);
+        }
+
+        .logo img {
+            width: 170px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #526580;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #16A34A;
+        }
+
+        .nav-links a:last-child {
+            background: #FEECEC;
+            color: #C24141;
+            padding: 10px 16px;
+            border-radius: 9px;
+        }
+
+        .nav-links a:last-child:hover {
+            background: #FCDADA;
+        }
+
+        .main {
+            max-width: 1120px;
+            margin: 55px auto;
+            padding: 0 22px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 38px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #E1F4E8;
+            color: #15803D;
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 17px;
+        }
+
+        .hero h1 {
+            font-family: 'Manrope', sans-serif;
+            color: #102A56;
+            font-size: clamp(29px, 4vw, 38px);
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            color: #16A34A;
+        }
+
+        .hero p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        .info-card {
+            background: linear-gradient(145deg, #102A56, #1D477B);
+            color: white;
+            padding: 42px;
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 15px 35px rgba(16,42,86,0.13);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-card::after {
+            content: "";
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border: 35px solid rgba(255,255,255,0.045);
+            border-radius: 50%;
+            right: -90px;
+            bottom: -100px;
+        }
+
+        .info-icon {
+            width: 62px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.12);
+            border-radius: 17px;
+            font-size: 30px;
+            margin-bottom: 25px;
+        }
+
+        .info-card h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .info-card h2 span {
+            color: #4ADE80;
+        }
+
+        .info-card p {
+            color: #D5E2F2;
+            line-height: 1.8;
+            font-size: 13px;
+        }
+
+        .info-list {
+            margin-top: 27px;
+            list-style: none;
+        }
+
+        .info-list li {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 17px;
+            color: #E5EDF8;
+            font-size: 13px;
+        }
+
+        .check {
+            width: 23px;
+            height: 23px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(74,222,128,0.16);
+            color: #4ADE80;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .form-card {
+            background: white;
+            padding: 38px;
+            border-radius: 22px;
+            border: 1px solid #E1E8F0;
+            box-shadow: 0 12px 32px rgba(16,42,86,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #E7F6EC;
+            color: #15803D;
+            border-radius: 14px;
+            font-size: 24px;
+            margin-bottom: 21px;
+        }
+
+        .form-card h2 {
+            font-family: 'Manrope', sans-serif;
+            color: #102A56;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            color: #8290A3;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 27px;
+        }
+
+        .message {
+            padding: 13px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 17px;
+            line-height: 1.5;
+        }
+
+        .success {
+            background: #E5F7EB;
+            color: #15803D;
+            border: 1px solid #C5EBD1;
+        }
+
+        .error {
+            background: #FEF0F0;
+            color: #B42318;
+            border: 1px solid #FBCACA;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            color: #344A68;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 16px;
+            border: 1px solid #DCE5F0;
+            border-radius: 11px;
+            outline: none;
+            background: #F9FBFD;
+            color: #203D60;
+            font-size: 14px;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #16A34A;
+            box-shadow: 0 0 0 3px rgba(22,163,74,0.10);
+            background: white;
+        }
+
+        input::placeholder {
+            color: #A0ACBC;
+        }
+
+        .input-hint {
+            margin-top: 9px;
+            color: #94A3B8;
+            font-size: 11px;
+        }
+
+        .btn-cta {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(120deg, #16A34A, #12803B);
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.25s;
+            margin-top: 4px;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 20px rgba(22,163,74,0.22);
+        }
+
+        .footer {
+            text-align: center;
+            color: #94A3B8;
+            font-size: 12px;
+            padding: 20px;
+            margin-top: 35px;
+        }
+
+        @media(max-width: 750px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .main {
+                margin: 35px auto;
+            }
+
+            .info-card,
+            .form-card {
+                padding: 28px;
+            }
+
+            .navbar {
+                padding: 12px 18px;
+            }
+
+            .logo img {
+                width: 135px;
+            }
+
+            .nav-links {
+                gap: 13px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+            }
+        }
+
+        @media(max-width: 420px) {
+            .navbar {
+                align-items: center;
+            }
+
+            .logo img {
+                width: 105px;
+            }
+
+            .nav-links {
+                gap: 9px;
+            }
+
+            .nav-links a:last-child {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">
+        <img th:src="@{/img/app_logo.png}" alt="CampusTick Logo">
+    </div>
+
+    <div class="nav-links">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/student-dashboard}">Dashboard</a>
+        <a th:href="@{/logout}">Logout</a>
+    </div>
+
+</nav>
+
+<main class="main">
+
+    <header class="hero">
+
+        <div class="badge">STUDENT PORTAL</div>
+
+        <h1>Join Your <span>Class</span></h1>
+
+        <p>
+            Enter the course code shared by your teacher
+            to enroll in a subject.
+        </p>
+
+    </header>
+
+    <div class="content">
+
+        <div class="info-card">
+
+            <div class="info-icon">🎓</div>
+
+            <h2>Start Learning with <span>CampusTick</span></h2>
+
+            <p>
+                Join your classroom using a unique course code.
+                Once enrolled, you can access your subject and
+                track your attendance.
+            </p>
+
+            <ul class="info-list">
+                <li>
+                    <span class="check">✓</span>
+                    Join your teacher's subject
+                </li>
+
+                <li>
+                    <span class="check">✓</span>
+                    Access your enrolled classes
+                </li>
+
+                <li>
+                    <span class="check">✓</span>
+                    Track attendance records
+                </li>
+
+                <li>
+                    <span class="check">✓</span>
+                    Stay updated with your classroom
+                </li>
+            </ul>
+
+        </div>
+
+        <div class="form-card">
+
+            <div class="form-icon">📚</div>
+
+            <h2>Course Enrollment</h2>
+
+            <p class="form-subtitle">
+                Enter the course code provided by your teacher
+                to join your classroom.
+            </p>
+
+            <p th:if="${message}"
+               th:text="${message}"
+               class="message success"></p>
+
+            <p th:if="${error}"
+               th:text="${error}"
+               class="message error"></p>
+
+            <form th:action="@{/enroll}" method="post">
+
+                <div class="form-group">
+
+                    <label for="courseCode">Course Code</label>
+
+                    <input type="text"
+                           id="courseCode"
+                           name="courseCode"
+                           placeholder="e.g. JAVA101"
+                           required>
+
+                    <p class="input-hint">
+                        Enter the exact course code shared by your teacher.
+                    </p>
+
+                </div>
+
+                <button type="submit" class="btn-cta">
+                    + Join Subject
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    © 2026 CampusTick · Smart Attendance for Smart Campus
+</footer>
+
+</body>
+</html>
